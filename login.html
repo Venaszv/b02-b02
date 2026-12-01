@@ -66,17 +66,15 @@
 
                     try {
                         // Garante que o banco está inicializado
-                        if (typeof DB !== 'undefined') {
-                            DB.init();
-                        } else {
-                            this.error = 'Erro: Banco de dados não encontrado.';
+                        if (typeof DB === 'undefined') {
+                            this.error = 'O arquivo assets/js/db.js não carregou. Publique a pasta inteira (com a pasta assets) e abra o site pelo endereço publicado, não por dentro do .zip.';
                             return;
                         }
-
                         if (typeof Auth === 'undefined') {
-                            this.error = 'Erro: Sistema de autenticação não encontrado.';
+                            this.error = 'O arquivo assets/js/auth.js não carregou. Verifique se a pasta assets/js foi publicada junto.';
                             return;
                         }
+                        DB.init();
 
                         const result = Auth.login(this.codigo, this.senha);
 

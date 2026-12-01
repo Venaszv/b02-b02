@@ -23,7 +23,7 @@ const FreqAPI = {
         } catch (e) { /* recria abaixo */ }
         return { reunioes: [], chamadas: [], presencas: [], historico: [] };
     },
-    _save(d) { localStorage.setItem(this.KEY, JSON.stringify(d)); },
+    _save(d) { try { localStorage.setItem(this.KEY, JSON.stringify(d)); } catch (e) { throw new Error('Não foi possível salvar neste navegador (armazenamento bloqueado ou cheio).'); } },
     _uid() { return 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); },
 
     // Quem pode o quê (no modo online isso vem da tabela freq_autorizados)

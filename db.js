@@ -3,6 +3,21 @@
  * Full CRUD for Members, Calendar, Notices, Acts, Library and Site Content.
  */
 
+// Armazenamento à prova de falhas: se o navegador bloquear o localStorage
+// (modo privado, bloqueio de cookies, arquivo aberto direto da pasta), usa a memória.
+const SafeStore = (() => {
+    const mem = {};
+    let ok = true;
+    try { const k = '__b02_teste'; localStorage.setItem(k, '1'); localStorage.removeItem(k); } catch (e) { ok = false; }
+    return {
+        getItem(k) { if (ok) { try { return localStorage.getItem(k); } catch (e) {} } return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; },
+        setItem(k, v) { if (ok) { try { localStorage.setItem(k, v); return; } catch (e) { if (e && e.name !== 'QuotaExceededError') ok = false; else throw e; } } mem[k] = String(v); },
+        removeItem(k) { if (ok) { try { localStorage.removeItem(k); } catch (e) {} } delete mem[k]; }
+    };
+})();
+// O banco online (/api/dados) só existe quando o site está publicado no Netlify.
+const TEM_SERVIDOR = /^https?:$/.test(location.protocol);
+
 const DB_NAME = 'sisb02_db_v10';
 const PAGAMENTOS = ['PAGOU TOTALMENTE', 'PAGOU PARCIALMENTE', 'NÃO PAGOU'];
 
@@ -151,14 +166,15 @@ const isConselho = (m) => !!m && (m.conselho === true || /\bCGB\b/i.test((m.carg
 const DB = {
     // Busca a versão online (compartilhada) antes de usar o armazenamento local
     pullRemote() {
+        if (!TEM_SERVIDOR) return null;
         try {
             const x = new XMLHttpRequest();
             x.open('GET', '/api/dados', false); x.send();
             if (x.status === 200) {
                 const d = JSON.parse(x.responseText);
                 if (d && d.integrantes) {
-                    localStorage.setItem(DB_NAME, JSON.stringify(d));
-                    if (d.siteContent) localStorage.setItem('b02_site_content', JSON.stringify(d.siteContent));
+                    SafeStore.setItem(DB_NAME, JSON.stringify(d));
+                    if (d.siteContent) SafeStore.setItem('b02_site_content', JSON.stringify(d.siteContent));
                     return true;
                 }
                 return false;
@@ -168,6 +184,7 @@ const DB = {
     },
     // Envio síncrono: "keepalive" limitava o envio a 64 KB e falhava em silêncio com fotos/muitos dados
     pushRemote(data) {
+        if (!TEM_SERVIDOR) return true; // modo local: só salva no navegador
         try {
             const x = new XMLHttpRequest();
             x.open('POST', '/api/dados', false); x.send(JSON.stringify(data));
@@ -177,15 +194,15 @@ const DB = {
     init() {
         const remote = this.pullRemote();
         const oldDbName = 'sisb02_db_v9';
-        if (localStorage.getItem(oldDbName)) {
+        if (SafeStore.getItem(oldDbName)) {
             try {
-                localStorage.setItem(DB_NAME, localStorage.getItem(oldDbName));
-                localStorage.removeItem(oldDbName);
+                SafeStore.setItem(DB_NAME, SafeStore.getItem(oldDbName));
+                SafeStore.removeItem(oldDbName);
             } catch (e) { console.error('Migração v9 falhou', e); }
         }
 
-        if (!localStorage.getItem(DB_NAME)) {
-            localStorage.setItem(DB_NAME, JSON.stringify(defaultData));
+        if (!SafeStore.getItem(DB_NAME)) {
+            SafeStore.setItem(DB_NAME, JSON.stringify(defaultData));
         }
         const d = this.getData();
         let fix = false;
@@ -225,17 +242,17 @@ const DB = {
     },
     getData() {
         try {
-            const d = JSON.parse(localStorage.getItem(DB_NAME));
+            const d = JSON.parse(SafeStore.getItem(DB_NAME));
             if (d && d.integrantes) return d;
         } catch (e) { console.error('Banco corrompido, recriando.', e); }
-        localStorage.setItem(DB_NAME, JSON.stringify(defaultData));
+        SafeStore.setItem(DB_NAME, JSON.stringify(defaultData));
         return JSON.parse(JSON.stringify(defaultData));
     },
     // Retorna true/false (falha quando o armazenamento do navegador enche, ex.: muitas fotos)
     saveData(data) {
         const ok = this.pushRemote(data);
         if (!ok) alert('Não foi possível salvar online. Verifique a internet ou reduza o tamanho das fotos e tente de novo.');
-        try { localStorage.setItem(DB_NAME, JSON.stringify(data)); }
+        try { SafeStore.setItem(DB_NAME, JSON.stringify(data)); }
         catch (e) { console.error('Falha ao salvar localmente:', e); }
         return ok;
     },
@@ -426,4 +443,4 @@ const DB = {
         return 'NÃO ELEGÍVEL';
     }
 };
-DB.init();
+try { DB.init(); } catch (e) { console.error('Falha ao iniciar o banco:', e); }
