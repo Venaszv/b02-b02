@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bethel 02 Conquistense — Filhas de Jó Internacional</title>
+    <meta name="description" content="Bethel 02 Conquistense, da Ordem Internacional das Filhas de Jó, em Vitória da Conquista – BA. Conheça nossa história, destaques e como se associar.">
+    <meta name="theme-color" content="#4c1d95">
+    <meta property="og:title" content="Bethel 02 Conquistense">
+    <meta property="og:description" content="Irmãs, líderes e amigas! Filhas de Jó Internacional — Vitória da Conquista, BA.">
+    <meta property="og:image" content="assets/img/logo.jpeg">
+    <link rel="icon" href="assets/img/logo.jpeg">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <script src="assets/js/config.js"></script>
+    <script src="assets/js/db.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bethel-purple': '#4c1d95',
+                        'bethel-deep': '#2e1065',
+                        'bethel-vibrant': '#7c3aed',
+                        'bethel-light': '#ede9fe',
+                        'bethel-dark': '#0f172a',
+                    },
+                    fontFamily: {
+                        'playfair': ['"Playfair Display"', 'serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        [x-cloak] { display: none !important; }
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #4c1d95;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+            100% { transform: translateY(0px); }
+        }
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .gradient-text {
+            background: linear-gradient(to right, #4c1d95, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body class="font-inter bg-white text-slate-900 overflow-x-hidden">
+
+    <nav class="fixed w-full z-50 bg-white/80 backdrop-blur-lg border-b border-bethel-light" x-data="{ open: false }">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center gap-3 group">
+                        <img data-site="logo" src="assets/img/logo.jpeg" alt="Logo B02" class="w-10 h-10 object-contain group-hover:rotate-12 transition-transform">
+                        <span class="font-playfair font-bold text-xl text-bethel-purple hidden md:block tracking-tight">Bethel 02 Conquistense</span>
+                    </a>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="nav-link text-sm font-semibold hover:text-bethel-purple">Início</a>
+                    <a href="#sobre" class="nav-link text-sm font-semibold hover:text-bethel-purple">A Ordem</a>
+                    <a href="#historia" class="nav-link text-sm font-semibold hover:text-bethel-purple">Nossa História</a>
+                    <a href="#destaques" class="nav-link text-sm font-semibold hover:text-bethel-purple">Destaques</a>
+                    <a href="#galeria" class="nav-link text-sm font-semibold hover:text-bethel-purple">Galeria</a>
+                    <a href="#biblioteca" class="nav-link text-sm font-semibold hover:text-bethel-purple">Relatório da Bibliotecária</a>
+                    <a href="#abelhinhas" class="nav-link text-sm font-semibold hover:text-bethel-purple">Abelhinhas</a>
+                    <a href="#como-participar" class="nav-link text-sm font-semibold hover:text-bethel-purple">Participar</a>
+                    <a href="#contato" class="nav-link text-sm font-semibold hover:text-bethel-purple">Contato</a>
+                    <a href="sisb02/login.html" class="bg-bethel-purple text-white px-6 py-2 rounded-full text-sm font-bold shadow-md hover:bg-bethel-deep transition-all transform hover:scale-105">SISB02</a>
+                </div>
+
+                <div class="md:hidden flex items-center">
+                    <button @click="open = !open" class="text-bethel-purple">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div x-show="open" x-transition class="md:hidden bg-white border-b border-bethel-light px-4 py-4 space-y-2">
+            <a href="#home" @click="open = false" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-bethel-light">Início</a>
+            <a href="#sobre" @click="open = false" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-bethel-light">A Ordem</a>
+            <a href="#historia" @click="open = false" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-bethel-light">Nossa História</a>
+            <a href="#destaques" @click="open = false" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-bethel-light">Destaques</a>
+            <a href="#galeria" @click="open = false" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-bethel-light">Galeria</a>
+            <a href="#biblioteca" @click="open = false" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-bethel-light">Relatório da Bibliotecária</a>
+            <a href="#abelhinhas" @click="open = false" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-bethel-light">Abelhinhas</a>
+            <a href="#como-participar" @click="open = false" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-bethel-light">Participar</a>
+            <a href="#contato" @click="open = false" class="block px-3 py-2 rounded-md text-base font-medium text-slate-700 hover:bg-bethel-light">Contato</a>
+            <div class="pt-2">
+                <a href="sisb02/login.html" class="block w-full text-center bg-bethel-purple text-white px-3 py-2 rounded-md text-sm font-bold">Acessar SISB02</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden bg-gradient-to-br from-bethel-deep via-bethel-purple to-bethel-vibrant text-white">
+        <div class="absolute top-0 right-0 -z-10 opacity-30 floating">
+            <svg width="600" height="600" viewBox="0 0 100 100" class="text-white fill-current">
+                <path d="M50 10 C60 30 90 40 50 60 C10 40 40 30 50 10" />
+                <circle cx="50" cy="50" r="5" />
+            </svg>
+        </div>
+        <div class="absolute bottom-0 left-0 -z-10 opacity-20 floating" style="animation-delay: 1s;">
+            <svg width="400" height="400" viewBox="0 0 100 100" class="text-white fill-current">
+                <path d="M20 80 Q50 50 80 80" stroke="white" stroke-width="2" fill="none" />
+                <circle cx="50" cy="50" r="10" />
+            </svg>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center max-w-4xl mx-auto animate__animated animate__fadeInUp">
+                <span class="inline-block px-4 py-1 rounded-full bg-white/20 text-white text-xs font-bold tracking-widest uppercase mb-6 backdrop-blur-sm border border-white/30">Filhas de Jó Internacional</span>
+                <h1 class="font-playfair text-6xl md:text-8xl font-bold mb-8 leading-tight">
+                    Bethel 02 <span class="italic text-bethel-light">Conquistense</span>
+                </h1>
+                <p data-site="slogan" class="text-2xl md:text-4xl text-purple-100 mb-12 font-medium tracking-wide italic opacity-90">
+                    “Irmãs, líderes e amigas!”
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-6">
+                    <a href="#sobre" class="bg-white text-bethel-purple px-10 py-4 rounded-full font-bold text-lg shadow-xl hover:bg-bethel-light transition-all transform hover:scale-105 active:scale-95">Conhecer a Ordem</a>
+                    <a href="#como-participar" class="border-2 border-white text-white px-10 py-4 rounded-full font-bold text-lg hover:bg-white/10 transition-all transform hover:scale-105 active:scale-95">Quero me Associar</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: História do Bethel -->
+    <section id="historia" class="py-24 bg-white relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-1/3 h-full bg-bethel-light/30 -z-10 skew-x-12 translate-x-20"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="relative group">
+                    <div class="absolute -top-10 -left-10 w-64 h-64 bg-bethel-purple/10 rounded-full blur-3xl group-hover:bg-bethel-purple/20 transition-all"></div>
+                    <img src="assets/img/logo-do-bethel.avif" alt="Logo Bethel 02" class="relative z-10 w-full max-w-md mx-auto drop-shadow-2xl rounded-2xl transform transition-all duration-500 group-hover:scale-105 group-hover:rotate-2">
+                    <div class="absolute -bottom-6 -right-6 w-32 h-32 bg-bethel-vibrant/20 rounded-full blur-2xl group-hover:scale-150 transition-all"></div>
+                </div>
+                <div class="space-y-8">
+                    <div class="inline-block px-4 py-1 rounded-full bg-bethel-purple text-white text-xs font-bold uppercase tracking-widest animate__animated animate__fadeInLeft">Nossa Trajetória</div>
+                    <h2 class="font-playfair text-4xl md:text-5xl font-bold text-bethel-deep mb-6 leading-tight">Bethel 02, uma história de amor</h2>
+                    <div class="text-slate-600 leading-relaxed space-y-6 text-lg italic font-light">
+                        <p class="animate__animated animate__fadeInUp" style="animation-delay: 0.2s">
+                            O Bethel 02 Conquistense não é apenas uma organização; é um santuário de amizades, um berço de liderança e, acima de tudo, uma história escrita com as tintas do amor e da dedicação. Desde a nossa fundação, cada ritual, cada reunião e cada abraço compartilhado tecem a trama de uma irmandade que transcende o tempo.
+                        </p>
+                        <p class="animate__animated animate__fadeInUp" style="animation-delay: 0.4s">
+                            Nossa jornada começou com a visão de criar um espaço onde jovens garotas pudessem florescer. A abertura do nosso Bethel foi fruto de um esforço conjunto de Guardiãs dedicadas e do apoio da Maçonaria local, que acreditaram na importância de transmitir valores de virtude, fé e companheirismo para as futuras gerações em Vitória da Conquista.
+                        </p>
+                        <p class="animate__animated animate__fadeInUp" style="animation-delay: 0.6s">
+                            Nascemos do desejo de formar jovens mulheres fortes, conscientes e compassivas, inspiradas pela paciência e fé de Jó. Ao longo dos anos, vimos gerações de meninas transformarem-se em mulheres extraordinárias, levando consigo os valores de lealdade e serviço ao próximo.
+                        </p>
+                        <p class="font-semibold text-bethel-purple not-italic animate__animated animate__fadeInUp" style="animation-delay: 0.8s">
+                            Somos o reflexo de cada integrante que deixou sua marca, de cada Guardiã que nos guiou com sabedoria e de cada sonho que ousamos sonhar juntas. O Bethel 02 é, e sempre será, a nossa casa de amor.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Sobre a Ordem -->
+    <section id="sobre" class="py-24 bg-slate-50 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-playfair text-4xl md:text-5xl font-bold text-bethel-deep mb-6">O que nos define</h2>
+                <p data-site="about" class="text-slate-600 max-w-2xl mx-auto">Uma organização dedicada à formação de jovens mulheres através de valores éticos e serviço comunitário.</p>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-white p-8 rounded-3xl text-center shadow-sm hover:shadow-xl transition-all transform hover:-translate-y-2 border border-bethel-light group">
+                    <div class="w-20 h-20 bg-bethel-light text-bethel-purple rounded-3xl flex items-center justify-center mx-auto mb-6 text-4xl group-hover:rotate-12 transition-transform">🎓</div>
+                    <h3 class="font-bold text-xl text-bethel-purple mb-4">Aprendizado e Liderança</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Desenvolvemos a liderança através do trabalho em conjunto, planejamento de atividades e controle de finanças em um ambiente democrático.
+                    </p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl text-center shadow-sm hover:shadow-xl transition-all transform hover:-translate-y-2 border border-bethel-light group">
+                    <div class="w-20 h-20 bg-bethel-light text-bethel-purple rounded-3xl flex items-center justify-center mx-auto mb-6 text-4xl group-hover:rotate-12 transition-transform">🤝</div>
+                    <h3 class="font-bold text-xl text-bethel-purple mb-4">Amizades Verdadeiras</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Mais que uma organização, somos uma grande família. Ganhamos irmãs, tias e tios para a vida toda através de eventos regionais e internacionais.
+                    </p>
+                </div>
+                <div class="bg-white p-8 rounded-3xl text-center shadow-sm hover:shadow-xl transition-all transform hover:-translate-y-2 border border-bethel-light group">
+                    <div class="w-20 h-20 bg-bethel-light text-bethel-purple rounded-3xl flex items-center justify-center mx-auto mb-6 text-4xl group-hover:rotate-12 transition-transform">❤️</div>
+                    <h3 class="font-bold text-xl text-bethel-purple mb-4">Consciência Social</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">
+                        Promovemos fundos filantrópicos, como o projeto HIKE para crianças com deficiência auditiva e campanhas contra a violência doméstica.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: DESTAQUES -->
+    <section id="destaques" class="py-24 bg-bethel-light overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-playfair text-4xl md:text-5xl font-bold text-bethel-deep mb-6">Destaques do Bethel</h2>
+                <p class="text-slate-600">As honrarias e conquistas que orgulham a nossa história.</p>
+            </div>
+
+            <div class="space-y-16" x-data="{ grupos: fotosSite().destaques }">
+                <!-- Fotos editáveis em SISB02 > Admin > Fotos do Site -->
+                <template x-for="g in grupos" :key="g.id">
+                    <div class="text-center">
+                        <h3 class="text-2xl font-bold text-bethel-purple mb-8 flex items-center justify-center gap-3">
+                            <span class="w-8 h-px bg-bethel-purple"></span>
+                            <span x-text="g.titulo"></span>
+                            <span class="w-8 h-px bg-bethel-purple"></span>
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                            <template x-for="it in g.itens" :key="it.id">
+                                <div class="bg-white rounded-2xl p-4 shadow-sm border border-bethel-light text-center hover:shadow-xl transition-all group transform hover:-translate-y-2">
+                                    <div class="aspect-square bg-slate-100 rounded-xl mb-4 overflow-hidden">
+                                        <img :src="it.url" :alt="it.nome" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                    </div>
+                                    <p class="text-xs font-bold text-bethel-purple truncate" x-text="it.nome"></p>
+                                    <p class="text-[10px] text-slate-400" x-text="it.periodo"></p>
+                                </div>
+                            </template>
+                            <div x-show="!g.itens.length" class="bg-white rounded-2xl p-4 shadow-sm border border-bethel-light text-center opacity-50 italic text-xs text-slate-400">
+                                Aguardando fotos...
+                            </div>
+                        </div>
+                    </div>
+                </template>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-3xl border border-bethel-light shadow-sm text-center hover:shadow-lg transition-all">
+                        <h4 class="font-bold text-bethel-purple mb-6">Grau de Púrpura Real</h4>
+                        <div class="grid grid-cols-1 gap-2">
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Daniela Nascimento (2012)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Danuse Aparecida (2019)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Viviane Novais (2021)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Marina Pinchemel (2022)</div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-bethel-light shadow-sm text-center hover:shadow-lg transition-all">
+                        <h4 class="font-bold text-bethel-purple mb-6">Prêmio Lírio do Vale</h4>
+                        <div class="grid grid-cols-1 gap-2">
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Marina Pinchemel (2021)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Ana Gabriela Guimarães (2022)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Lorena Soares (2022)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Yasmin Miranda (2022)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Maria Clara Dantas (2023)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Maria Fernanda Soares (2024)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Alice Caires (2025)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Natalia Horta (2025)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Ana Ellen Meira (2026)</div>
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Ana Beatriz Dantas (2026)</div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-3xl border border-bethel-light shadow-sm text-center hover:shadow-lg transition-all">
+                        <h4 class="font-bold text-bethel-purple mb-6">Prêmio Raízes da Acácia</h4>
+                        <div class="grid grid-cols-1 gap-2">
+                            <div class="bg-slate-50 p-2 rounded-lg text-[10px] font-bold text-slate-600 border border-slate-100">Bianca Soares (2026)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Galeria -->
+    <section id="galeria" class="py-24 bg-white" x-data="{ img: null }" @keydown.escape.window="img = null">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-playfair text-4xl md:text-5xl font-bold text-bethel-deep mb-6">Nossos Momentos</h2>
+                <p class="text-slate-600">Reuniões, cerimônias e encontros que contam a nossa história.</p>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+                <template x-for="(f, n) in fotosSite().galeria" :key="f.id">
+                    <button type="button" @click="img = f.url" class="aspect-square overflow-hidden rounded-2xl bg-slate-100 group focus:outline-none focus:ring-2 focus:ring-bethel-purple"><img :src="f.url" :alt="f.legenda || ('Momento do Bethel 02 — foto ' + (n + 1))" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"></button>
+                </template>
+            </div>
+        </div>
+        <div x-show="img" x-cloak x-transition.opacity @click="img = null" class="fixed inset-0 z-[60] bg-black/90 flex items-center justify-center p-4">
+            <img :src="img" alt="Foto ampliada" class="max-h-full max-w-full rounded-xl shadow-2xl">
+            <button type="button" class="absolute top-4 right-4 text-white text-3xl leading-none" aria-label="Fechar">&times;</button>
+        </div>
+    </section>
+
+    <!-- Section: Relatório da Bibliotecária (Formerly Jornal) -->
+    <section id="biblioteca" x-data="relatoriosBiblio()" class="py-24 bg-white relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-5 pointer-events-none">
+            <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" class="fill-current text-bethel-purple">
+                <path d="M0 0 L100 0 L100 100 L0 100 Z" />
+                <rect x="10" y="10" width="80" height="80" fill="none" stroke="black" stroke-width="1" />
+            </svg>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="text-center mb-16">
+                <h2 class="font-playfair text-4xl md:text-5xl font-bold text-bethel-deep mb-6">Relatório da Bibliotecária</h2>
+                <p class="text-slate-600">Preservando a memória, o conhecimento e os registros históricos do Bethel 02.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <!-- Left: Document List -->
+                <div class="lg:col-span-4 space-y-6">
+                    <div class="bg-bethel-light p-6 rounded-3xl border border-bethel-purple/20 shadow-sm">
+                        <h3 class="text-xl font-bold text-bethel-purple mb-6 flex items-center gap-2">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C18.832 18.477 17.246 18 15.5 18s-3.332.477-4.5 1.253"/></svg>
+                            Registros Recentes
+                        </h3>
+                        <div class="space-y-3">
+                            <template x-for="r in lista" :key="r.id">
+                                <button type="button" @click="sel = r.id" class="w-full text-left bg-white p-4 rounded-2xl shadow-sm flex justify-between items-center gap-3 group border transition-all" :class="atual && atual.id === r.id ? 'border-bethel-purple ring-2 ring-bethel-purple/30' : 'border-bethel-light'">
+                                    <div class="min-w-0">
+                                        <p class="font-bold text-sm" x-text="r.titulo"></p>
+                                        <p class="text-[10px] opacity-70" x-text="'Publicado em ' + fmt(r.data)"></p>
+                                    </div>
+                                    <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                                </button>
+                            </template>
+                            <p x-show="lista.length === 0" class="text-sm text-slate-500 italic">Nenhum registro publicado ainda.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Detailed View (Blogger style) -->
+                <div class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 shadow-2xl overflow-hidden transform transition-all hover:shadow-bethel-purple/10">
+                    <div class="h-64 bg-bethel-deep relative overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&q=80&w=1000" class="w-full h-full object-cover opacity-60" alt="Biblioteca">
+                        <div class="absolute inset-0 bg-gradient-to-t from-bethel-deep to-transparent"></div>
+                        <div class="absolute bottom-8 left-8 text-white">
+                            <span class="px-3 py-1 bg-bethel-vibrant rounded-full text-xs font-bold uppercase mb-3 inline-block" x-text="atual && lista[0] && atual.id === lista[0].id ? 'Mais recente' : 'Registro'"></span>
+                            <h3 class="text-3xl font-bold font-playfair" x-text="atual ? atual.titulo : 'Em breve'"></h3>
+                        </div>
+                    </div>
+                    <div class="p-8 space-y-6">
+                        <div class="flex items-center gap-4 text-sm text-slate-500 mb-6">
+                            <span class="flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 5h12a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2v-11a2 2 0 012-2z"/></svg> <span x-text="atual ? fmtLongo(atual.data) : '—'"></span></span>
+                            <span class="flex items-center gap-1"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg> Bibliotecária B02</span>
+                        </div>
+                        <div class="prose prose-slate max-w-none text-slate-600 leading-relaxed space-y-4">
+                            <p class="text-lg font-medium text-slate-800">A preservação dos registros é a garantia de que a história do Bethel 02 jamais será esquecida.</p>
+                            <p x-show="atual && atual.resumo" x-text="atual ? atual.resumo : ''" class="whitespace-pre-line"></p>
+                            <p x-show="atual && !atual.resumo" class="italic text-slate-400">Abra o relatório para ver todos os detalhes.</p>
+                            <div class="bg-bethel-light p-6 rounded-2xl border-l-4 border-bethel-purple italic">
+                                "A memória é o coração de qualquer organização. Sem ela, não sabemos de onde viemos nem para onde vamos."
+                            </div>
+                        </div>
+                        <div class="pt-8 border-t border-slate-100 flex justify-center">
+                            <a x-show="atual && atual.url" :href="atual ? atual.url : '#'" target="_blank" rel="noopener" class="bg-bethel-purple text-white px-8 py-3 rounded-full font-bold hover:bg-bethel-deep transition-all shadow-lg">Abrir relatório completo</a>
+                            <span x-show="!atual || !atual.url" class="bg-slate-200 text-slate-500 px-8 py-3 rounded-full font-bold cursor-not-allowed">Relatório completo — em breve</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Clube das Abelhinhas -->
+    <section id="abelhinhas" class="py-24 bg-white relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="order-2 md:order-1">
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="aspect-square bg-yellow-100 rounded-3xl overflow-hidden shadow-lg border-4 border-white relative group transform transition-all hover:scale-105 hover:rotate-3">
+                            <img src="assets/img/logo-abelhinhas.avif" class="w-full h-full object-contain p-4">
+                            <div class="absolute inset-0 bg-yellow-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        </div>
+                        <div class="aspect-square bg-yellow-100 rounded-3xl overflow-hidden shadow-lg border-4 border-white relative group transform transition-all hover:scale-105 hover:-rotate-3">
+                            <img src="assets/img/logo-abelhinhas.avif" class="w-full h-full object-contain p-4">
+                            <div class="absolute inset-0 bg-yellow-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        </div>
+                        <div class="aspect-square bg-yellow-100 rounded-3xl overflow-hidden shadow-lg border-4 border-white relative group transform transition-all hover:scale-105 hover:rotate-3">
+                            <img src="assets/img/logo-abelhinhas.avif" class="w-full h-full object-contain p-4">
+                            <div class="absolute inset-0 bg-yellow-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        </div>
+                        <div class="aspect-square bg-yellow-100 rounded-3xl overflow-hidden shadow-lg border-4 border-white relative group transform transition-all hover:scale-105 hover:-rotate-3">
+                            <img src="assets/img/logo-abelhinhas.avif" class="w-full h-full object-contain p-4">
+                            <div class="absolute inset-0 bg-yellow-400/20 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="order-1 md:order-2">
+                    <div class="inline-block px-4 py-1 rounded-full bg-yellow-100 text-yellow-700 text-xs font-bold uppercase mb-4 animate__animated animate__pulse animate__infinite">Para as Pequenas 🐝</div>
+                    <h2 class="font-playfair text-4xl md:text-5xl font-bold text-bethel-deep mb-6 text-left">Clube das Abelhinhas</h2>
+                    <p class="text-lg text-slate-600 leading-relaxed mb-6">
+                        O <strong class="text-yellow-600">"Jobie to Bee"</strong> ou <strong class="text-yellow-600">Colmeia</strong> é um programa destinado às meninas que ainda não possuem a idade mínima para serem iniciadas, mas desejam conhecer a Ordem.
+                    </p>
+                    <div class="p-8 rounded-3xl bg-yellow-50 border-2 border-yellow-200 transform hover:scale-105 transition-all shadow-inner">
+                        <h3 class="font-bold text-xl text-yellow-800 mb-4">Objetivos da Colmeia 🐝</h3>
+                        <ul class="space-y-3 text-slate-600 text-sm">
+                            <li class="flex gap-2"><span class="text-yellow-500">✨</span><span>Conhecer os objetivos e finalidades da organização.</span></li>
+                            <li class="flex gap-2"><span class="text-yellow-500">✨</span><span>Desenvolver relacionamentos amigáveis com as Filhas de Jó.</span></li>
+                            <li class="flex gap-2"><span class="text-yellow-500">✨</span><span>Participar de atividades filantrópicas e cerimônias abertas.</span></li>
+                            <li class="flex gap-2"><span class="text-yellow-500">✨</span><span>Preparar-se para a iniciação ao atingir os dez anos.</span></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section: Como Participar -->
+    <section id="como-participar" class="py-24 bg-bethel-light relative overflow-hidden">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="font-playfair text-4xl md:text-5xl font-bold text-bethel-deep mb-6">Quero me Associar</h2>
+                <p class="text-slate-600 max-w-2xl mx-auto">Tornar-se uma Filha de Jó é iniciar uma jornada de amizade e liderança. Confira abaixo os passos e requisitos necessários.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-12">
+                <div class="space-y-8">
+                    <div class="flex gap-4 group transform transition-all hover:translate-x-2">
+                        <div class="w-12 h-12 shrink-0 rounded-full bg-bethel-purple text-white flex items-center justify-center font-bold shadow-lg group-hover:bg-bethel-vibrant transition-colors">1</div>
+                        <div class="space-y-2">
+                            <h4 class="font-bold text-slate-800">Requisitos Básicos</h4>
+                            <p class="text-slate-600 text-sm">
+                                • Idade entre 10 e 20 anos.<br>
+                                • Parentesco Maçônico (sangue, casamento ou lei com Maçom, esposa/viúva de Maçom ou membro da Ordem).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 group transform transition-all hover:translate-x-2">
+                        <div class="w-12 h-12 shrink-0 rounded-full bg-bethel-purple text-white flex items-center justify-center font-bold shadow-lg group-hover:bg-bethel-vibrant transition-colors">2</div>
+                        <div class="space-y-2">
+                            <h4 class="font-bold text-slate-800">Petição de Associação</h4>
+                            <p class="text-slate-600 text-sm">
+                                Preencha o formulário de interesse. Sua petição será lida em reunião e o Bethel entrará em contato para agendar uma visita.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex gap-4 group transform transition-all hover:translate-x-2">
+                        <div class="w-12 h-12 shrink-0 rounded-full bg-bethel-purple text-white flex items-center justify-center font-bold shadow-lg group-hover:bg-bethel-vibrant transition-colors">3</div>
+                        <div class="space-y-2">
+                            <h4 class="font-bold text-slate-800">Visita e Aceite</h4>
+                            <p class="text-slate-600 text-sm">
+                                A visita serve para conhecer a candidata e seus responsáveis. Se aceita, você receberá a data da Cerimônia de Associação.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-3xl shadow-2xl border border-bethel-light transform transition-all hover:scale-105">
+                    <h3 class="font-bold text-xl text-bethel-purple mb-6 text-center">Formulário de Interesse</h3>
+                    <form id="form-peticao" class="space-y-4">
+                        <input name="nome" required type="text" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple transition-all" placeholder="Nome Completo">
+                        <input name="email" required type="email" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple transition-all" placeholder="E-mail">
+                        <input name="parentesco" required type="text" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple transition-all" placeholder="Parentesco Maçônico">
+                        <button type="submit" class="w-full bg-bethel-purple text-white py-3 rounded-xl font-bold transform transition-all active:scale-95 hover:bg-bethel-deep shadow-lg">Enviar Petição</button>
+                        <p class="form-status text-sm text-center font-semibold" role="status"></p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contato" class="py-24 bg-bethel-dark text-white relative overflow-hidden">
+        <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
+            <svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" class="fill-current text-white">
+                <path d="M0 100 L50 0 L100 100 Z" />
+            </svg>
+        </div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+            <h2 class="font-playfair text-4xl md:text-5xl font-bold text-white mb-6">Entre em Contato</h2>
+            <p class="text-slate-300 mb-12 text-lg font-light">Estamos abertas a novas conexões e dúvidas sobre nossa organização.</p>
+
+            <form id="form-contato" class="grid grid-cols-1 gap-6 text-left bg-white/10 backdrop-blur-md p-8 rounded-3xl border border-white/20 transform transition-all hover:bg-white/15">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-slate-200">Nome Completo</label>
+                        <input name="nome" required type="text" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-bethel-purple outline-none transition-all" placeholder="Seu nome...">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="block text-sm font-medium text-slate-200">E-mail</label>
+                        <input name="email" required type="email" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-bethel-purple outline-none transition-all" placeholder="email@exemplo.com">
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <label class="block text-sm font-medium text-slate-200">Mensagem</label>
+                    <textarea name="mensagem" required rows="4" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/20 text-white placeholder-slate-400 focus:ring-2 focus:ring-bethel-purple outline-none transition-all" placeholder="Como podemos ajudar?"></textarea>
+                </div>
+                <button type="submit" class="bg-bethel-purple text-white w-full py-4 rounded-xl font-bold text-lg shadow-xl transform transition-all active:scale-95 hover:bg-bethel-deep">Enviar Mensagem</button>
+                <p class="form-status text-sm text-center font-semibold" role="status"></p>
+            </form>
+        </div>
+    </section>
+
+    <footer class="py-16 bg-white border-t border-slate-100 text-center relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <p class="font-playfair text-3xl font-bold text-bethel-purple mb-4">Bethel 02 Conquistense</p>
+            <p class="text-slate-500 text-sm mb-10">© 2026 Filhas de Jó Internacional — Vitória da Conquista, BA</p>
+            <div class="flex justify-center space-x-10 text-sm font-medium text-slate-400">
+                <a href="sisb02/login.html" class="hover:text-bethel-purple transition-all font-bold">Acesso SISB02</a>
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+        // Textos editáveis pelo painel admin (salvos neste navegador)
+        (function () {
+            try {
+                const c = JSON.parse(localStorage.getItem('b02_site_content') || '{}');
+                const set = (k, fn) => { const el = document.querySelector('[data-site="' + k + '"]'); if (el) fn(el); };
+                if (c.slogan) set('slogan', el => el.textContent = '“' + c.slogan + '”');
+                if (c.aboutText) set('about', el => el.textContent = c.aboutText);
+                if (c.logoUrl) set('logo', el => el.src = c.logoUrl);
+            } catch (e) {}
+        })();
+
+        // Fotos do site (galeria e destaques), editadas em SISB02 > Admin > Fotos do Site
+        function fotosSite() { try { return DB.getFotosSite(); } catch (e) { return { galeria: [], destaques: [] }; } }
+
+        // Relatórios da Bibliotecária (editados em SISB02 > Admin > Relatórios da Bibliotecária)
+        function relatoriosBiblio() {
+            const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            return {
+                lista: [], sel: null,
+                init() { try { this.lista = DB.getRelatorios(); } catch (e) { this.lista = []; } },
+                get atual() { return this.lista.find(r => r.id === this.sel) || this.lista[0] || null; },
+                fmt(d) { return d ? String(d).split('-').reverse().join('/') : ''; },
+                fmtLongo(d) { const p = String(d || '').split('-'); return p.length === 3 ? parseInt(p[2], 10) + ' ' + meses[parseInt(p[1], 10) - 1] + ' ' + p[0] : ''; }
+            };
+        }
+
+        // Formulários: enviam por WhatsApp ou e-mail (configure em assets/js/config.js)
+        function ligarFormulario(id, assunto, montar) {
+            const form = document.getElementById(id);
+            if (!form) return;
+            form.addEventListener('submit', function (ev) {
+                ev.preventDefault();
+                const cfg = window.B02_CONFIG || {};
+                const d = Object.fromEntries(new FormData(form).entries());
+                const texto = montar(d);
+                const status = form.querySelector('.form-status');
+                const aviso = (msg, ok) => { status.textContent = msg; status.style.color = ok ? '#16a34a' : '#f87171'; };
+                const zap = String(cfg.whatsapp || '').replace(/\D/g, '');
+                if (zap) {
+                    window.open('https://wa.me/' + zap + '?text=' + encodeURIComponent(texto), '_blank', 'noopener');
+                    aviso('Abrimos o WhatsApp com a sua mensagem pronta. É só enviar!', true);
+                    form.reset();
+                } else if (cfg.email) {
+                    window.location.href = 'mailto:' + cfg.email + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(texto);
+                    aviso('Abrimos o seu aplicativo de e-mail com a mensagem pronta.', true);
+                    form.reset();
+                } else {
+                    aviso('Canal de contato ainda não configurado. Tente novamente em breve.', false);
+                }
+            });
+        }
+        ligarFormulario('form-peticao', 'Petição de Associação — Bethel 02', d =>
+            'Petição de Associação — Bethel 02 Conquistense\n\nNome: ' + d.nome + '\nE-mail: ' + d.email + '\nParentesco maçônico: ' + d.parentesco);
+        ligarFormulario('form-contato', 'Contato pelo site — Bethel 02', d =>
+            'Contato pelo site — Bethel 02 Conquistense\n\nNome: ' + d.nome + '\nE-mail: ' + d.email + '\n\n' + d.mensagem);
+    </script>
+</body>
+</html>

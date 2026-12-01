@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISB02 - Painel Administrativo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../assets/js/tailwind-config.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="icon" href="../assets/img/logo.jpeg">
+    <meta name="theme-color" content="#4c1d95">
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>[x-cloak]{display:none!important}</style>
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+</head>
+<body class="bg-slate-50 font-inter" x-data="adminPanel()">
+
+    <!-- Tela de senha do painel Admin -->
+    <div x-show="gate" x-cloak class="min-h-screen flex items-center justify-center p-4">
+        <form @submit.prevent="unlockAdmin()" class="bg-white p-10 rounded-3xl shadow-2xl w-full max-w-md border border-purple-200 text-center">
+            <img src="../assets/img/logo.jpeg" alt="B02" class="w-16 h-16 rounded-full object-cover mx-auto mb-4 shadow-lg">
+            <h1 class="font-playfair text-2xl font-bold text-purple-900">Painel Administrativo</h1>
+            <p class="text-slate-500 text-sm mt-1 mb-6">Digite a senha do painel para continuar.</p>
+            <input x-model="gatePass" x-ref="gateInput" type="password" autocomplete="off" placeholder="Senha do painel"
+                   class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-purple-500 outline-none text-center">
+            <p x-show="gateError" x-text="gateError" class="text-red-500 text-sm font-bold mt-3"></p>
+            <button type="submit" class="w-full mt-5 bg-purple-700 text-white py-3 rounded-xl font-bold hover:bg-purple-800 transition-all">Entrar</button>
+            <a href="dashboard.html" class="block mt-4 text-sm text-slate-400 hover:text-purple-700">← Voltar ao Dashboard</a>
+        </form>
+    </div>
+
+    <div class="flex h-screen overflow-hidden" x-show="allowed" x-cloak>
+        <!-- Sidebar -->
+        <aside class="w-72 sisb02-sidebar text-white flex-shrink-0 hidden md:flex flex-col shadow-2xl">
+            <div class="p-8 border-b border-purple-800">
+                <div class="flex items-center gap-3">
+                    <img src="../assets/img/logo.jpeg" alt="B02" class="w-10 h-10 rounded-full object-cover shadow-inner">
+                    <span class="font-playfair font-bold text-2xl tracking-tight">Admin B02</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-6 space-y-3 overflow-y-auto">
+                <a href="#" @click="tab = 'integrantes'" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all" :class="tab === 'integrantes' ? 'bg-white/20 text-white font-semibold' : 'hover:bg-white/10 text-purple-100'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Integrantes
+                </a>
+                <a href="#" @click="tab = 'controle'" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all" :class="tab === 'controle' ? 'bg-white/20 text-white font-semibold' : 'hover:bg-white/10 text-purple-100'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+                    Frequência e Anuidade
+                </a>
+                <a href="#" @click="tab = 'conteudo'" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all" :class="tab === 'conteudo' ? 'bg-white/20 text-white font-semibold' : 'hover:bg-white/10 text-purple-100'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                    Conteúdo do Site
+                </a>
+                <a href="#" @click="tab = 'avisos'" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all" :class="tab === 'avisos' ? 'bg-white/20 text-white font-semibold' : 'hover:bg-white/10 text-purple-100'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .886.393 1.75 1.05 2.355L8 17h5z"/></svg>
+                    Avisos e Atas
+                </a>
+                <a href="#" @click="tab = 'fotos'" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all" :class="tab === 'fotos' ? 'bg-white/20 text-white font-semibold' : 'hover:bg-white/10 text-purple-100'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    Fotos do Site
+                </a>
+                <a href="#" @click="tab = 'relatorios'" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all" :class="tab === 'relatorios' ? 'bg-white/20 text-white font-semibold' : 'hover:bg-white/10 text-purple-100'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Relatórios da Bibliotecária
+                </a>
+                <a href="#" @click="tab = 'biblioteca'" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all" :class="tab === 'biblioteca' ? 'bg-white/20 text-white font-semibold' : 'hover:bg-white/10 text-purple-100'">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C18.832 18.477 17.246 18 15.5 18s-3.332.477-4.5 1.253"/></svg>
+                    Biblioteca
+                </a>
+            </nav>
+            <div class="p-6 border-t border-purple-800">
+                <a href="dashboard.html" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 transition-all text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                    Voltar Dashboard
+                </a>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <nav class="md:hidden flex gap-2 overflow-x-auto px-4 py-2 bg-white border-b border-slate-200 shrink-0 text-xs font-semibold whitespace-nowrap">
+                <button @click="tab = 'integrantes'" class="px-3 py-2 rounded-full" :class="tab === 'integrantes' ? 'bg-bethel-purple text-white' : 'bg-bethel-light text-bethel-purple'">Integrantes</button>
+                <button @click="tab = 'controle'" class="px-3 py-2 rounded-full" :class="tab === 'controle' ? 'bg-bethel-purple text-white' : 'bg-bethel-light text-bethel-purple'">Frequência e Anuidade</button>
+                <button @click="tab = 'conteudo'" class="px-3 py-2 rounded-full" :class="tab === 'conteudo' ? 'bg-bethel-purple text-white' : 'bg-bethel-light text-bethel-purple'">Conteúdo</button>
+                <button @click="tab = 'avisos'" class="px-3 py-2 rounded-full" :class="tab === 'avisos' ? 'bg-bethel-purple text-white' : 'bg-bethel-light text-bethel-purple'">Avisos e Atas</button>
+                <button @click="tab = 'fotos'" class="px-3 py-2 rounded-full" :class="tab === 'fotos' ? 'bg-bethel-purple text-white' : 'bg-bethel-light text-bethel-purple'">Fotos do Site</button>
+                <button @click="tab = 'relatorios'" class="px-3 py-2 rounded-full" :class="tab === 'relatorios' ? 'bg-bethel-purple text-white' : 'bg-bethel-light text-bethel-purple'">Relatórios</button>
+                <button @click="tab = 'biblioteca'" class="px-3 py-2 rounded-full" :class="tab === 'biblioteca' ? 'bg-bethel-purple text-white' : 'bg-bethel-light text-bethel-purple'">Biblioteca</button>
+                <a href="dashboard.html" class="px-3 py-2 rounded-full bg-slate-100 text-slate-600">Voltar</a>
+            </nav>
+            <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 shrink-0">
+                <h2 class="text-xl font-bold text-slate-800">Painel de Controle Administrativo</h2>
+                <div class="flex items-center gap-3 text-sm text-slate-500">
+                    <button @click="DB.exportBackup()" class="px-3 py-1 rounded-lg bg-bethel-light text-bethel-purple font-bold text-xs">Exportar backup</button>
+                    <label class="px-3 py-1 rounded-lg bg-bethel-light text-bethel-purple font-bold text-xs cursor-pointer">Importar backup<input type="file" accept="application/json" class="hidden" @change="importBackup($event)"></label>
+                    <span class="hidden sm:inline">Acesso: <span class="font-bold text-bethel-purple" x-text="me.nome"></span></span>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-4 md:p-8">
+                <div class="mb-6 p-4 rounded-2xl bg-yellow-50 border border-yellow-200 text-xs text-yellow-800">
+                    <b>Modo local:</b> tudo o que for salvo aqui fica guardado só neste navegador/dispositivo. Use <b>Exportar backup</b> para guardar uma cópia ou levar os dados para outro aparelho.
+                </div>
+
+                <!-- TAB: INTEGRANTES -->
+                <div x-show="tab === 'integrantes'" class="fade-in-up space-y-8">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-2xl font-bold text-slate-800">Gestão de Integrantes</h3>
+                            <p class="text-sm text-slate-500"><b class="text-bethel-purple" x-text="filhas.length"></b> Filhas de Jó · <b class="text-amber-700" x-text="integrantes.length - filhas.length"></b> do Conselho (CGB)</p>
+                        </div>
+                        <button @click="newMember()" class="btn-institutional px-4 py-2 rounded-lg text-sm font-bold text-white">+ Nova Integrante</button>
+                    </div>
+                    <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto"><table class="w-full text-left">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
+                                <tr>
+                                    <th class="px-6 py-4">Código</th>
+                                    <th class="px-6 py-4">Nome</th>
+                                    <th class="px-6 py-4">Cargo</th>
+                                    <th class="px-6 py-4">Status</th>
+                                    <th class="px-6 py-4">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <template x-for="i in integrantes" :key="i.codigo">
+                                    <tr class="hover:bg-slate-50 transition-all">
+                                        <td class="px-6 py-4 font-bold text-bethel-purple" x-text="i.codigo"></td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-9 h-9 rounded-full overflow-hidden bg-bethel-light border border-purple-200 flex items-center justify-center text-bethel-purple text-xs font-bold shrink-0">
+                                                    <img x-show="i.foto" :src="i.foto" class="w-full h-full object-cover" alt="">
+                                                    <span x-show="!i.foto" x-text="(i.nome || '?').charAt(0)"></span>
+                                                </div>
+                                                <span x-text="i.nome"></span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 text-sm"><span x-text="i.cargoAtual"></span> <span x-show="DB.isConselho(i)" class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700">Conselho</span></td>
+                                        <td class="px-6 py-4">
+                                            <span class="px-2 py-1 rounded-full text-[10px] font-bold" :class="i.status === 'ATIVO' ? 'bg-green-100 text-green-600' : 'bg-blue-100 text-blue-600'" x-text="i.status"></span>
+                                        </td>
+                                        <td class="px-6 py-4 flex gap-2">
+                                            <button @click="editMember(i)" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg">Editar</button>
+                                            <button @click="deleteMember(i.codigo)" class="p-2 text-red-600 hover:bg-red-50 rounded-lg">Excluir</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table></div>
+                    </div>
+                </div>
+
+                <!-- TAB: CONTROLE (frequência, proficiência, anuidade) -->
+                <div x-show="tab === 'controle'" x-cloak class="fade-in-up space-y-6">
+                    <div class="flex flex-wrap justify-between items-center gap-4">
+                        <h3 class="text-2xl font-bold text-slate-800">Frequência, Proficiência e Anuidade</h3>
+                        <input x-model="busca" type="text" placeholder="Buscar por nome ou código..." class="w-full sm:w-72 px-4 py-2 rounded-full border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple text-sm">
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="bg-green-50 border border-green-200 rounded-2xl p-4"><div class="text-2xl font-bold text-green-700" x-text="contar('PAGOU TOTALMENTE')"></div><div class="text-xs font-semibold text-green-700">Pagou totalmente</div></div>
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-2xl p-4"><div class="text-2xl font-bold text-yellow-700" x-text="contar('PAGOU PARCIALMENTE')"></div><div class="text-xs font-semibold text-yellow-700">Pagou parcialmente</div></div>
+                        <div class="bg-red-50 border border-red-200 rounded-2xl p-4"><div class="text-2xl font-bold text-red-700" x-text="contar('NÃO PAGOU')"></div><div class="text-xs font-semibold text-red-700">Não pagou</div></div>
+                        <div class="bg-bethel-light border border-purple-200 rounded-2xl p-4"><div class="text-2xl font-bold text-bethel-purple" x-text="filhas.filter(i => i.proficiencias && i.proficiencias.length).length"></div><div class="text-xs font-semibold text-bethel-purple">Com proficiência</div></div>
+                    </div>
+                    <p class="text-xs text-slate-500">As alterações são salvas automaticamente ao mudar cada campo. As integrantes do Conselho (CGB) não entram nesta contagem.</p>
+                    <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
+                                    <tr>
+                                        <th class="px-4 py-4">Integrante</th>
+                                        <th class="px-4 py-4">Presenças</th>
+                                        <th class="px-4 py-4">Faltas</th>
+                                        <th class="px-4 py-4">Justificadas</th>
+                                        <th class="px-4 py-4">Proficiência</th>
+                                        <th class="px-4 py-4">Anuidade</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <template x-for="i in filtrados" :key="'c' + i.codigo">
+                                        <tr class="hover:bg-slate-50">
+                                            <td class="px-4 py-3">
+                                                <div class="font-bold text-slate-800 text-sm" x-text="i.nome"></div>
+                                                <div class="text-[10px] text-slate-400" x-text="i.codigo"></div>
+                                            </td>
+                                            <td class="px-4 py-3"><input type="number" min="0" :value="i.frequencia.presentes" @change="setFreq(i, 'presentes', $event.target.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-sm"></td>
+                                            <td class="px-4 py-3"><input type="number" min="0" :value="i.frequencia.faltas" @change="setFreq(i, 'faltas', $event.target.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-sm"></td>
+                                            <td class="px-4 py-3"><input type="number" min="0" :value="i.frequencia.justificadas" @change="setFreq(i, 'justificadas', $event.target.value)" class="w-16 px-2 py-1 rounded-lg border border-slate-200 text-sm"></td>
+                                            <td class="px-4 py-3">
+                                                <label class="flex items-center gap-2 text-sm cursor-pointer whitespace-nowrap">
+                                                    <input type="checkbox" :checked="i.proficiencias && i.proficiencias.length > 0" @change="setProf(i, $event.target.checked)" class="rounded">
+                                                    <span x-text="(i.proficiencias && i.proficiencias.length > 0) ? 'Tem' : 'Não tem'"></span>
+                                                </label>
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <select :value="i.financeiro" @change="setPag(i, $event.target.value)" class="px-2 py-1 rounded-lg border text-xs font-bold"
+                                                        :class="i.financeiro === 'PAGOU TOTALMENTE' ? 'border-green-300 bg-green-50 text-green-700' : (i.financeiro === 'PAGOU PARCIALMENTE' ? 'border-yellow-300 bg-yellow-50 text-yellow-700' : 'border-red-300 bg-red-50 text-red-700')">
+                                                    <template x-for="op in DB.PAGAMENTOS" :key="op"><option :value="op" :selected="i.financeiro === op" x-text="op === 'NÃO PAGOU' ? 'Não pagou' : (op === 'PAGOU TOTALMENTE' ? 'Pagou totalmente' : 'Pagou parcialmente')"></option></template>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: CONTEUDO -->
+                <div x-show="tab === 'conteudo'" class="fade-in-up space-y-8">
+                    <h3 class="text-2xl font-bold text-slate-800">Editor de Conteúdo Público</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200 space-y-6">
+                            <h4 class="font-bold text-bethel-purple mb-4">Textos Institucionais</h4>
+                            <div class="space-y-4">
+                                <label class="block">
+                                    <span class="text-sm font-medium text-slate-600">Slogan do Site</span>
+                                    <input x-model="siteContent.slogan" type="text" class="w-full mt-1 px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                </label>
+                                <label class="block">
+                                    <span class="text-sm font-medium text-slate-600">Texto "Sobre"</span>
+                                    <textarea x-model="siteContent.aboutText" rows="4" class="w-full mt-1 px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple"></textarea>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200 space-y-6">
+                            <h4 class="font-bold text-bethel-purple mb-4">Mídia e Arquivos</h4>
+                            <div class="space-y-4">
+                                <label class="block">
+                                    <span class="text-sm font-medium text-slate-600">URL Logo do Bethel</span>
+                                    <input x-model="siteContent.logoUrl" type="text" class="w-full mt-1 px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple" placeholder="https://...">
+                                </label>
+                                <p class="text-[11px] text-slate-400">Para trocar imagens de verdade, substitua os arquivos da pasta <code>assets/img</code> e publique de novo.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <button @click="saveSiteContent()" class="btn-institutional px-10 py-3 rounded-full font-bold text-white shadow-lg">Salvar Alterações</button>
+                    </div>
+                </div>
+
+                <!-- TAB: AVISOS -->
+                <div x-show="tab === 'avisos'" class="fade-in-up space-y-8">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-2xl font-bold text-slate-800">Gestão de Avisos e Atas</h3>
+                        <div class="flex gap-2">
+                            <button @click="openModal('aviso')" class="btn-institutional px-3 py-2 rounded-lg text-xs font-bold text-white">+ Aviso</button>
+                            <button @click="openModal('ata')" class="btn-institutional px-3 py-2 rounded-lg text-xs font-bold text-white">+ Ata</button>
+                            <button @click="openModal('evento')" class="btn-institutional px-3 py-2 rounded-lg text-xs font-bold text-white">+ Evento</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                            <div class="p-4 bg-slate-50 border-b border-slate-100 font-bold text-slate-700">Avisos</div>
+                            <div class="divide-y divide-slate-100">
+                                <template x-for="aviso in avisos" :key="aviso.id">
+                                    <div class="p-4 flex justify-between items-center">
+                                        <span class="text-sm font-medium" x-text="aviso.titulo"></span>
+                                        <button @click="deleteAviso(aviso.id)" class="text-red-500 hover:text-red-700">Excluir</button>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                            <div class="p-4 bg-slate-50 border-b border-slate-100 font-bold text-slate-700">Atas</div>
+                            <div class="divide-y divide-slate-100">
+                                <template x-for="ata in atas" :key="ata.id">
+                                    <div class="p-4 flex justify-between items-center">
+                                        <span class="text-sm font-medium" x-text="ata.titulo"></span>
+                                        <button @click="deleteAta(ata.id)" class="text-red-500 hover:text-red-700">Excluir</button>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                        <div class="p-4 bg-slate-50 border-b border-slate-100 font-bold text-slate-700">Calendário</div>
+                        <div class="divide-y divide-slate-100">
+                            <template x-for="ev in calendar" :key="ev.id">
+                                <div class="p-4 flex justify-between items-center">
+                                    <span class="text-sm font-medium" x-text="`${ev.date.split('-').reverse().join('/')} · ${ev.time}h · ${ev.title}`"></span>
+                                    <button @click="deleteEvent(ev.id)" class="text-red-500 hover:text-red-700">Excluir</button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: FOTOS DO SITE -->
+                <div x-show="tab === 'fotos'" x-cloak class="fade-in-up space-y-10">
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800">Fotos do Site Público</h3>
+                        <p class="text-sm text-slate-500">Adicione, troque, reordene ou remova as fotos da Galeria e dos Destaques. As mudanças aparecem no site na hora, para todos.</p>
+                        <p x-show="enviando" class="mt-2 text-sm font-bold text-bethel-purple">Enviando foto, aguarde...</p>
+                    </div>
+
+                    <div class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6 space-y-4">
+                        <div class="flex flex-wrap justify-between items-center gap-3">
+                            <h4 class="font-bold text-slate-800">Galeria — “Nossos Momentos” (<span x-text="fotos.galeria.length"></span> fotos)</h4>
+                            <label class="btn-institutional px-4 py-2 rounded-lg text-sm font-bold text-white cursor-pointer">+ Adicionar fotos<input type="file" accept="image/*" multiple class="hidden" @change="addGaleria($event)"></label>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                            <template x-for="(f, idx) in fotos.galeria" :key="f.id">
+                                <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+                                    <img :src="f.url" class="w-full aspect-square object-cover" alt="">
+                                    <div class="p-2 space-y-2">
+                                        <input x-model="f.legenda" @change="salvarFotos()" type="text" placeholder="Legenda (opcional)" class="w-full px-2 py-1 rounded border border-slate-200 text-xs">
+                                        <div class="flex justify-between text-xs font-bold">
+                                            <button @click="moverFoto(fotos.galeria, idx, -1)" class="text-slate-500" title="Mover para trás">◀</button>
+                                            <label class="text-blue-600 cursor-pointer">Trocar<input type="file" accept="image/*" class="hidden" @change="trocarFoto(f, $event, 1600)"></label>
+                                            <button @click="removerFoto(fotos.galeria, idx)" class="text-red-600">Remover</button>
+                                            <button @click="moverFoto(fotos.galeria, idx, 1)" class="text-slate-500" title="Mover para frente">▶</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <template x-for="g in fotos.destaques" :key="g.id">
+                        <div class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6 space-y-4">
+                            <div class="flex flex-wrap justify-between items-center gap-3">
+                                <h4 class="font-bold text-slate-800">Destaques — <span x-text="g.titulo"></span></h4>
+                                <label class="btn-institutional px-4 py-2 rounded-lg text-sm font-bold text-white cursor-pointer">+ Adicionar<input type="file" accept="image/*" class="hidden" @change="addDestaque(g, $event)"></label>
+                            </div>
+                            <p x-show="!g.itens.length" class="text-sm text-slate-400 italic">Nenhuma foto ainda. No site aparece “Aguardando fotos...”.</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                                <template x-for="(it, idx) in g.itens" :key="it.id">
+                                    <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+                                        <img :src="it.url" class="w-full aspect-square object-cover" alt="">
+                                        <div class="p-2 space-y-1">
+                                            <input x-model="it.nome" @change="salvarFotos()" type="text" placeholder="Nome" class="w-full px-2 py-1 rounded border border-slate-200 text-xs font-bold">
+                                            <input x-model="it.periodo" @change="salvarFotos()" type="text" placeholder="Ano/Gestão" class="w-full px-2 py-1 rounded border border-slate-200 text-xs">
+                                            <div class="flex justify-between text-xs font-bold pt-1">
+                                                <button @click="moverFoto(g.itens, idx, -1)" class="text-slate-500">◀</button>
+                                                <label class="text-blue-600 cursor-pointer">Trocar<input type="file" accept="image/*" class="hidden" @change="trocarFoto(it, $event, 800)"></label>
+                                                <button @click="removerFoto(g.itens, idx)" class="text-red-600">Remover</button>
+                                                <button @click="moverFoto(g.itens, idx, 1)" class="text-slate-500">▶</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- TAB: RELATÓRIOS DA BIBLIOTECÁRIA (aparecem no site público) -->
+                <div x-show="tab === 'relatorios'" x-cloak class="fade-in-up space-y-8">
+                    <div class="flex flex-wrap justify-between items-center gap-3">
+                        <div>
+                            <h3 class="text-2xl font-bold text-slate-800">Relatórios da Bibliotecária</h3>
+                            <p class="text-sm text-slate-500">O que for salvo aqui aparece na seção “Relatório da Bibliotecária” do site público.</p>
+                        </div>
+                        <button @click="openRelatorio()" class="btn-institutional px-4 py-2 rounded-lg text-sm font-bold text-white">+ Novo Relatório</button>
+                    </div>
+                    <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto"><table class="w-full text-left">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
+                                <tr>
+                                    <th class="px-6 py-4">Nome</th>
+                                    <th class="px-6 py-4">Data</th>
+                                    <th class="px-6 py-4">Link (Drive)</th>
+                                    <th class="px-6 py-4">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <template x-for="r in relatorios" :key="r.id">
+                                    <tr class="hover:bg-slate-50 transition-all">
+                                        <td class="px-6 py-4 font-medium" x-text="r.titulo"></td>
+                                        <td class="px-6 py-4 text-sm" x-text="fmtData(r.data)"></td>
+                                        <td class="px-6 py-4 text-sm">
+                                            <a x-show="r.url" :href="r.url" target="_blank" rel="noopener" class="text-bethel-purple font-bold hover:underline">Abrir link</a>
+                                            <span x-show="!r.url" class="text-slate-400 italic">sem link</span>
+                                        </td>
+                                        <td class="px-6 py-4 flex gap-2">
+                                            <button @click="openRelatorio(r)" class="p-2 text-blue-600 hover:bg-blue-50 rounded-lg">Editar</button>
+                                            <button @click="deleteRelatorio(r.id)" class="p-2 text-red-600 hover:bg-red-50 rounded-lg">Excluir</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                                <tr x-show="relatorios.length === 0"><td colspan="4" class="px-6 py-8 text-center text-slate-400 italic">Nenhum relatório cadastrado.</td></tr>
+                            </tbody>
+                        </table></div>
+                    </div>
+                </div>
+
+                <!-- TAB: BIBLIOTECA -->
+                <div x-show="tab === 'biblioteca'" class="fade-in-up space-y-8">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-2xl font-bold text-slate-800">Gestão da Biblioteca</h3>
+                        <button @click="openModal('lib')" class="btn-institutional px-4 py-2 rounded-lg text-sm font-bold text-white">+ Adicionar Material</button>
+                    </div>
+                    <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                        <div class="overflow-x-auto"><table class="w-full text-left">
+                            <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
+                                <tr>
+                                    <th class="px-6 py-4">Título</th>
+                                    <th class="px-6 py-4">Tipo</th>
+                                    <th class="px-6 py-4">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <template x-for="item in biblioteca" :key="item.id">
+                                    <tr>
+                                        <td class="px-6 py-4 font-medium" x-text="item.titulo"></td>
+                                        <td class="px-6 py-4 text-sm" x-text="item.tipo"></td>
+                                        <td class="px-6 py-4">
+                                            <button @click="deleteLibItem(item.id)" class="text-red-500 hover:underline text-xs">Remover</button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Integrante -->
+    <div x-show="openMemberModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 w-full max-w-lg shadow-2xl" @click.away="openMemberModal = false">
+            <h3 class="text-xl font-bold text-slate-800 mb-6" x-text="editing ? 'Editar Integrante' : 'Nova Integrante'"></h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-2 space-y-1">
+                    <label class="text-xs font-bold text-slate-500">Nome Completo</label>
+                    <input x-model="memberForm.nome" type="text" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500">Código (B02xxx)</label>
+                    <input x-model="memberForm.codigo" :readonly="editing" type="text" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple read-only:bg-slate-100">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500">Cargo Atual</label>
+                    <input x-model="memberForm.cargo" type="text" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                </div>
+                <label class="col-span-2 flex items-center gap-2 text-sm text-slate-600">
+                    <input type="checkbox" x-model="memberForm.conselho" class="rounded">
+                    Integrante do Conselho (CGB) — não conta entre as Filhas de Jó
+                </label>
+                <div class="col-span-2 space-y-1">
+                    <label class="text-xs font-bold text-slate-500" x-text="editing ? 'Nova senha (deixe em branco para manter)' : 'Senha inicial'"></label>
+                    <input x-model="memberForm.senha" type="text" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                </div>
+            </div>
+            <p x-show="formError" x-text="formError" class="text-red-500 text-sm font-bold mt-4"></p>
+            <div class="flex justify-end gap-3 mt-8">
+                <button @click="openMemberModal = false" class="px-4 py-2 text-slate-500 font-semibold">Cancelar</button>
+                <button @click="saveMember()" class="btn-institutional px-6 py-2 rounded-lg font-bold text-white">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Relatório da Bibliotecária -->
+    <div x-show="relModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 w-full max-w-lg shadow-2xl">
+            <h3 class="text-xl font-bold text-slate-800 mb-6" x-text="relForm.id ? 'Editar Relatório' : 'Novo Relatório'"></h3>
+            <div class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500">Nome do relatório</label>
+                    <input x-model="relForm.titulo" type="text" placeholder="Ex.: Relatório de Atividades - Nov/2026" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500">Data</label>
+                    <input x-model="relForm.data" type="date" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500">Link do Drive</label>
+                    <input x-model="relForm.url" type="url" placeholder="https://drive.google.com/..." class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                    <p class="text-[11px] text-slate-400">No Drive, deixe o arquivo como “qualquer pessoa com o link pode ver”.</p>
+                </div>
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500">Resumo (opcional)</label>
+                    <textarea x-model="relForm.resumo" rows="4" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple"></textarea>
+                </div>
+            </div>
+            <p x-show="formError" x-text="formError" class="text-red-500 text-sm font-bold mt-4"></p>
+            <div class="flex justify-end gap-3 mt-8">
+                <button @click="relModal = false" class="px-4 py-2 text-slate-500 font-semibold">Cancelar</button>
+                <button @click="saveRelatorio()" class="btn-institutional px-6 py-2 rounded-lg font-bold text-white">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Aviso / Ata / Evento / Material -->
+    <div x-show="modal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 w-full max-w-lg shadow-2xl" @click.away="modal = ''">
+            <h3 class="text-xl font-bold text-slate-800 mb-6" x-text="{aviso:'Novo Aviso', ata:'Nova Ata', evento:'Novo Evento', lib:'Novo Material'}[modal]"></h3>
+            <div class="space-y-4">
+                <div class="space-y-1">
+                    <label class="text-xs font-bold text-slate-500">Título</label>
+                    <input x-model="form.titulo" type="text" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                </div>
+                <div class="space-y-1" x-show="modal === 'aviso'">
+                    <label class="text-xs font-bold text-slate-500">Conteúdo</label>
+                    <textarea x-model="form.conteudo" rows="3" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple"></textarea>
+                    <label class="flex items-center gap-2 text-sm mt-2"><input type="checkbox" x-model="form.importante"> Marcar como importante</label>
+                </div>
+                <div class="grid grid-cols-2 gap-4" x-show="modal === 'ata' || modal === 'evento' || modal === 'aviso'">
+                    <div class="space-y-1">
+                        <label class="text-xs font-bold text-slate-500">Data</label>
+                        <input x-model="form.data" type="date" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                    </div>
+                    <div class="space-y-1" x-show="modal === 'evento'">
+                        <label class="text-xs font-bold text-slate-500">Hora</label>
+                        <input x-model="form.hora" type="time" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                    </div>
+                </div>
+                <div class="space-y-1" x-show="modal === 'evento'">
+                    <label class="text-xs font-bold text-slate-500">Local</label>
+                    <input x-model="form.local" type="text" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                </div>
+                <div class="space-y-1" x-show="modal === 'ata' || modal === 'lib'">
+                    <label class="text-xs font-bold text-slate-500">Link (Drive, Dropbox, YouTube...)</label>
+                    <input x-model="form.url" type="url" placeholder="https://..." class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                </div>
+                <div class="space-y-1" x-show="modal === 'lib'">
+                    <label class="text-xs font-bold text-slate-500">Tipo</label>
+                    <select x-model="form.tipo" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                        <option>PDF</option><option>Vídeo</option><option>Link</option>
+                    </select>
+                </div>
+            </div>
+            <p x-show="formError" x-text="formError" class="text-red-500 text-sm font-bold mt-4"></p>
+            <div class="flex justify-end gap-3 mt-8">
+                <button @click="modal = ''" class="px-4 py-2 text-slate-500 font-semibold">Cancelar</button>
+                <button @click="saveModal()" class="btn-institutional px-6 py-2 rounded-lg font-bold text-white">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function adminPanel() {
+            const today = () => new Date().toISOString().slice(0, 10);
+            return {
+                allowed: false, gate: false, gatePass: '', gateError: '', me: {}, tab: 'integrantes', busca: '',
+                integrantes: [], avisos: [], atas: [], biblioteca: [], calendar: [], relatorios: [],
+                relModal: false, relForm: { id: null, titulo: '', data: '', url: '', resumo: '' },
+                openMemberModal: false, editing: false, modal: '', formError: '',
+                memberForm: { codigo: '', nome: '', cargo: '', senha: '', conselho: false },
+                form: {},
+                siteContent: { slogan: '', aboutText: '', historyText: '', logoUrl: '' },
+                fotos: { galeria: [], destaques: [] }, enviando: false,
+                init() {
+                    const u = Auth.getCurrentUser();
+                    if (!u) { window.location.href = 'login.html'; return; }
+                    if (u.papel !== 'ADMIN') { window.location.href = 'dashboard.html'; return; }
+                    this.me = u;
+                    if (Auth.isUnlocked('admin')) { this.allowed = true; this.load(); }
+                    else { this.gate = true; this.$nextTick(() => this.$refs.gateInput && this.$refs.gateInput.focus()); }
+                },
+                unlockAdmin() {
+                    if (!Auth.checkSenha('admin', this.gatePass)) { this.gateError = 'Senha incorreta.'; this.gatePass = ''; return; }
+                    Auth.unlock('admin');
+                    this.gate = false; this.gateError = ''; this.gatePass = '';
+                    this.allowed = true; this.load();
+                },
+                load() {
+                    const d = DB.getData();
+                    this.integrantes = d.integrantes; this.avisos = d.avisos; this.atas = d.atas;
+                    this.biblioteca = d.biblioteca; this.calendar = d.calendar || [];
+                    this.relatorios = DB.getRelatorios();
+                    this.fotos = JSON.parse(JSON.stringify(DB.getFotosSite()));
+                    let saved = {};
+                    try { saved = JSON.parse(localStorage.getItem('b02_site_content') || '{}'); } catch (e) {}
+                    this.siteContent = Object.assign({ slogan: '', aboutText: '', historyText: '', logoUrl: '' }, d.siteContent || {}, saved);
+                },
+                // ---- integrantes
+                newMember() {
+                    const nums = this.integrantes.map(i => parseInt(String(i.codigo).replace(/^B02/i, ''), 10) || 0);
+                    const next = 'B02' + String(Math.max(0, ...nums) + 1).padStart(3, '0');
+                    this.editing = false; this.formError = '';
+                    this.memberForm = { codigo: next, nome: '', cargo: 'Coral', senha: '123', conselho: false };
+                    this.openMemberModal = true;
+                },
+                editMember(i) {
+                    this.editing = true; this.formError = '';
+                    this.memberForm = { codigo: i.codigo, nome: i.nome, cargo: i.cargoAtual, senha: '', conselho: DB.isConselho(i) };
+                    this.openMemberModal = true;
+                },
+                saveMember() {
+                    const f = this.memberForm, codigo = f.codigo.trim().toUpperCase(), nome = f.nome.trim();
+                    if (!nome) { this.formError = 'Informe o nome.'; return; }
+                    if (this.editing) {
+                        const upd = { nome, cargoAtual: f.cargo.trim() || 'Coral', conselho: !!f.conselho };
+                        if (f.senha.trim()) upd.senha = f.senha.trim();
+                        DB.updateIntegrante(codigo, upd);
+                    } else {
+                        if (!/^B02\d{3}$/.test(codigo)) { this.formError = 'Código no formato B02xxx (ex.: B02060).'; return; }
+                        const m = DB.createMember(codigo, nome, f.cargo.trim() || 'Coral');
+                        m.conselho = !!f.conselho;
+                        if (f.senha.trim()) m.senha = f.senha.trim();
+                        if (!DB.addIntegrante(m)) { this.formError = 'Esse código já existe.'; return; }
+                    }
+                    this.openMemberModal = false; this.load();
+                },
+                deleteMember(cod) {
+                    if (cod === this.me.codigo) { alert('Você não pode excluir a si mesma.'); return; }
+                    if (confirm('Excluir integrante ' + cod + '?')) { DB.deleteIntegrante(cod); this.load(); }
+                },
+                // ---- frequência, proficiência, anuidade
+                get filhas() { return this.integrantes.filter(i => !DB.isConselho(i)); },
+                get filtrados() {
+                    const q = this.busca.trim().toLowerCase();
+                    return q ? this.filhas.filter(i => i.nome.toLowerCase().includes(q) || i.codigo.toLowerCase().includes(q)) : this.filhas;
+                },
+                contar(v) { return this.filhas.filter(i => i.financeiro === v).length; },
+                setFreq(i, campo, valor) {
+                    const n = Math.max(0, parseInt(valor, 10) || 0);
+                    const freq = Object.assign({ presentes: 0, faltas: 0, justificadas: 0 }, i.frequencia, { [campo]: n });
+                    if (DB.updateIntegrante(i.codigo, { frequencia: freq })) i.frequencia = freq;
+                },
+                setProf(i, tem) {
+                    const prof = tem ? ((i.proficiencias && i.proficiencias.length) ? i.proficiencias : ['Proficiência']) : [];
+                    if (DB.updateIntegrante(i.codigo, { proficiencias: prof })) i.proficiencias = prof;
+                },
+                setPag(i, valor) {
+                    if (DB.PAGAMENTOS.includes(valor) && DB.updateIntegrante(i.codigo, { financeiro: valor })) i.financeiro = valor;
+                },
+                // ---- avisos / atas / eventos / biblioteca
+                openModal(tipo) {
+                    this.formError = '';
+                    this.form = { titulo: '', conteudo: '', importante: false, data: today(), hora: '19:00', local: '', url: '', tipo: 'PDF' };
+                    this.modal = tipo;
+                },
+                saveModal() {
+                    const f = this.form;
+                    if (!f.titulo.trim()) { this.formError = 'Informe o título.'; return; }
+                    if (this.modal === 'aviso') DB.saveAviso({ titulo: f.titulo.trim(), conteudo: f.conteudo.trim(), data: f.data, importante: !!f.importante });
+                    if (this.modal === 'ata') DB.saveAta({ titulo: f.titulo.trim(), data: f.data, url: f.url.trim() || '#' });
+                    if (this.modal === 'lib') DB.saveLibItem({ titulo: f.titulo.trim(), tipo: f.tipo, url: f.url.trim() || '#' });
+                    if (this.modal === 'evento') {
+                        if (!f.data) { this.formError = 'Informe a data.'; return; }
+                        DB.saveEvent({ date: f.data, time: f.hora || '19:00', title: f.titulo.trim(), location: f.local.trim() });
+                    }
+                    this.modal = ''; this.load();
+                },
+                deleteAviso(id) { if (confirm('Excluir aviso?')) { DB.deleteAviso(id); this.load(); } },
+                deleteAta(id) { if (confirm('Excluir ata?')) { DB.deleteAta(id); this.load(); } },
+                deleteEvent(id) { if (confirm('Excluir evento?')) { DB.deleteEvent(id); this.load(); } },
+                deleteLibItem(id) { if (confirm('Remover material?')) { DB.deleteLibItem(id); this.load(); } },
+                // ---- relatórios da bibliotecária (site público)
+                fmtData(d) { return d ? String(d).split('-').reverse().join('/') : '—'; },
+                openRelatorio(r) {
+                    this.formError = '';
+                    this.relForm = r ? { id: r.id, titulo: r.titulo, data: r.data || '', url: r.url || '', resumo: r.resumo || '' }
+                                     : { id: null, titulo: '', data: today(), url: '', resumo: '' };
+                    this.relModal = true;
+                },
+                saveRelatorio() {
+                    const f = this.relForm, titulo = f.titulo.trim(), url = f.url.trim();
+                    if (!titulo) { this.formError = 'Informe o nome do relatório.'; return; }
+                    if (!f.data) { this.formError = 'Informe a data.'; return; }
+                    if (url && !/^https?:\/\//i.test(url)) { this.formError = 'O link precisa começar com https://'; return; }
+                    const dados = { titulo, data: f.data, url, resumo: f.resumo.trim() };
+                    const ok = f.id ? DB.updateRelatorio(f.id, dados) : DB.saveRelatorio(dados);
+                    if (!ok) { this.formError = 'Não foi possível salvar (armazenamento cheio).'; return; }
+                    this.relModal = false; this.load();
+                },
+                deleteRelatorio(id) { if (confirm('Excluir este relatório do site?')) { DB.deleteRelatorio(id); this.load(); } },
+                // ---- site publico (salvo neste navegador)
+                saveSiteContent() {
+                    DB.saveSiteContent(Object.assign({}, DB.getSiteContent(), this.siteContent));
+                    try { localStorage.setItem('b02_site_content', JSON.stringify(this.siteContent)); } catch (e) {}
+                    alert('Salvo! As alterações valem para todos os dispositivos.');
+                },
+                // ---- fotos do site público (galeria e destaques)
+                // Reduz a imagem no navegador (máx. 1600px, JPEG) e envia para o armazenamento online
+                async enviarImagem(file, max) {
+                    if (!file || !/^image\//.test(file.type)) throw new Error('Escolha um arquivo de imagem.');
+                    const url = URL.createObjectURL(file);
+                    const img = await new Promise((ok, err) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => err(new Error('Não consegui ler essa imagem.')); i.src = url; });
+                    const k = Math.min(1, max / Math.max(img.width, img.height));
+                    const c = document.createElement('canvas');
+                    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                    URL.revokeObjectURL(url);
+                    const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.82));
+                    return DB.uploadFoto(blob);
+                },
+                salvarFotos(msg) {
+                    if (DB.saveFotosSite(JSON.parse(JSON.stringify(this.fotos)))) { if (msg) alert(msg); }
+                    this.load();
+                },
+                async addGaleria(e) {
+                    const files = Array.from(e.target.files || []); e.target.value = '';
+                    if (!files.length) return;
+                    this.enviando = true;
+                    try {
+                        for (const f of files) this.fotos.galeria.push({ id: Date.now() + Math.random(), url: await this.enviarImagem(f, 1600), legenda: '' });
+                        this.salvarFotos();
+                    } catch (err) { alert('Erro ao enviar foto: ' + err.message); }
+                    this.enviando = false;
+                },
+                async trocarFoto(item, e, max) {
+                    const f = e.target.files[0]; e.target.value = '';
+                    if (!f) return;
+                    this.enviando = true;
+                    try { item.url = await this.enviarImagem(f, max); this.salvarFotos(); }
+                    catch (err) { alert('Erro ao enviar foto: ' + err.message); }
+                    this.enviando = false;
+                },
+                moverFoto(lista, idx, dir) {
+                    const j = idx + dir; if (j < 0 || j >= lista.length) return;
+                    [lista[idx], lista[j]] = [lista[j], lista[idx]]; this.salvarFotos();
+                },
+                removerFoto(lista, idx) {
+                    if (!confirm('Remover esta foto do site?')) return;
+                    const [f] = lista.splice(idx, 1);
+                    if (f && /^\/api\/fotos\//.test(f.url)) fetch(f.url, { method: 'DELETE' }).catch(() => {});
+                    this.salvarFotos();
+                },
+                async addDestaque(g, e) {
+                    const f = e.target.files[0]; e.target.value = '';
+                    if (!f) return;
+                    const nome = prompt('Nome da homenageada:'); if (!nome) return;
+                    const periodo = prompt('Ano ou gestão (ex.: Ano 2024-2025):') || '';
+                    this.enviando = true;
+                    try { g.itens.push({ id: Date.now(), nome: nome.trim(), periodo: periodo.trim(), url: await this.enviarImagem(f, 800) }); this.salvarFotos(); }
+                    catch (err) { alert('Erro ao enviar foto: ' + err.message); }
+                    this.enviando = false;
+                },
+                // ---- backup
+                importBackup(e) {
+                    const file = e.target.files[0]; if (!file) return;
+                    const r = new FileReader();
+                    r.onload = () => {
+                        try {
+                            if (!confirm('Substituir TODOS os dados deste navegador pelo backup?')) return;
+                            DB.importBackup(r.result); this.load(); alert('Backup importado.');
+                        } catch (err) { alert('Não foi possível importar: ' + err.message); }
+                    };
+                    r.readAsText(file); e.target.value = '';
+                }
+            };
+        }
+    </script>
+</body>
+</html>

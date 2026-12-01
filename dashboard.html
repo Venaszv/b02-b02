@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SISB02 - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="../assets/js/tailwind-config.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="icon" href="../assets/img/logo.jpeg">
+    <meta name="theme-color" content="#4c1d95">
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <script src="../assets/js/db.js"></script>
+    <script src="../assets/js/auth.js"></script>
+    <script src="../assets/js/frequencia.js"></script>
+    <script src="../assets/js/frequencia-ui.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bethel-deep: #2e1065;
+            --bethel-purple: #4c1d95;
+            --bethel-vibrant: #7c3aed;
+            --bethel-light: #ede9fe;
+        }
+        body { background-color: var(--bethel-light); }
+        [x-cloak] { display: none !important; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.05);
+        }
+        .sidebar-gradient {
+            background: linear-gradient(180deg, #4c1d95 0%, #2e1065 100%);
+        }
+        .text-bethel-deep { color: var(--bethel-deep); }
+        .bg-bethel-deep { background-color: var(--bethel-deep); }
+        .bg-bethel-purple { background-color: var(--bethel-purple); }
+        .text-bethel-purple { color: var(--bethel-purple); }
+        .card-transition {
+            transition: all 0.3s ease;
+        }
+        .card-transition:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px -5px rgba(76, 29, 149, 0.2);
+        }
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 100;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="font-inter" x-data="dashboard()">
+
+    <!-- Toast Notification System -->
+    <div class="toast" x-show="toast.show" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-x-full" x-transition:enter-end="opacity-100 translate-x-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-x-0" x-transition:leave-end="opacity-0 translate-x-full">
+        <div :class="toast.type === 'success' ? 'bg-green-600' : 'bg-red-600'" class="text-white px-6 py-3 rounded-2xl shadow-2xl flex items-center gap-3 font-bold">
+            <span x-text="toast.type === 'success' ? '✅' : '❌'"></span>
+            <span x-text="toast.message"></span>
+        </div>
+    </div>
+
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside class="w-72 sidebar-gradient text-white flex-shrink-0 hidden md:flex flex-col shadow-2xl">
+            <div class="p-8 border-b border-white/10">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white text-bethel-purple rounded-full flex items-center justify-center font-bold text-xl shadow-lg">B</div>
+                    <span class="font-playfair font-bold text-2xl tracking-tight">SISB02</span>
+                </div>
+            </div>
+
+            <nav class="flex-1 p-6 space-y-2 overflow-y-auto">
+                <template x-for="item in menu" :key="item.id">
+                    <a href="javascript:void(0)" @click="tab = item.id" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200" :class="tab === item.id ? 'bg-white/20 text-white font-semibold shadow-inner' : 'hover:bg-white/10 text-purple-100'">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" :d="item.icon"/></svg>
+                        <span x-text="item.label"></span>
+                    </a>
+                </template>
+
+                <div class="pt-6 mt-6 border-t border-white/10">
+                    <span class="px-4 text-xs font-bold text-purple-300 uppercase tracking-widest">Conselho Guardião</span>
+                </div>
+                <a href="javascript:void(0)" @click="unlockCouncil()" class="flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-purple-100 hover:bg-white/10">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    Gestão do Conselho
+                </a>
+                <a href="admin.html" x-show="isAdmin" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/10 transition-all text-purple-100">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94 1.543.826 3.31 2.37 2.37.002 0 .002 0 .002 0z"/></svg>
+                    Painel Admin
+                </a>
+            </nav>
+
+            <div class="p-6 border-t border-white/10">
+                <button @click="logout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-red-600 transition-all text-purple-100 hover:text-white font-medium">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    Sair do Sistema
+                </button>
+            </div>
+        </aside>
+
+        <main class="flex-1 flex flex-col overflow-hidden">
+            <nav class="md:hidden flex gap-2 overflow-x-auto px-4 py-2 bg-white border-b border-slate-200 shrink-0 text-xs font-semibold whitespace-nowrap">
+                <template x-for="item in menu" :key="'m' + item.id">
+                    <button @click="tab = item.id" class="px-3 py-2 rounded-full" :class="tab === item.id ? 'bg-bethel-purple text-white' : 'bg-bethel-light text-bethel-purple'" x-text="item.label"></button>
+                </template>
+                <button @click="unlockCouncil()" class="px-3 py-2 rounded-full bg-bethel-light text-bethel-purple">Conselho</button>
+                <a x-show="isAdmin" href="admin.html" class="px-3 py-2 rounded-full bg-bethel-light text-bethel-purple">Admin</a>
+                <button @click="logout()" class="px-3 py-2 rounded-full bg-red-100 text-red-600">Sair</button>
+            </nav>
+            <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-8 shrink-0 shadow-sm">
+                <div class="flex items-center gap-4">
+                    <h2 class="text-xl font-bold text-slate-800">Bem-vinda, <span x-text="user.apelido || user.nome" class="text-bethel-purple"></span></h2>
+                </div>
+                <div class="flex items-center gap-6">
+                    <div class="relative hidden sm:block">
+                        <input x-model="searchQuery" @input="search()" type="text" class="w-64 pl-10 pr-4 py-2 rounded-full border border-slate-200 focus:ring-2 focus:ring-bethel-purple outline-none text-sm transition-all" placeholder="Buscar integrante...">
+                        <svg class="w-5 h-5 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <div x-show="searchResults.length > 0" class="absolute top-full right-0 w-72 bg-white border border-slate-200 shadow-xl rounded-2xl mt-2 overflow-hidden z-50">
+                            <template x-for="res in searchResults" :key="res.codigo">
+                                <div @click="viewUser(res)" class="p-3 hover:bg-bethel-light cursor-pointer border-b border-slate-50 flex justify-between items-center gap-3">
+                                    <div class="w-8 h-8 rounded-full overflow-hidden bg-bethel-light flex items-center justify-center text-bethel-purple text-xs font-bold shrink-0">
+                                        <img x-show="res.foto" :src="res.foto" class="w-full h-full object-cover" alt="">
+                                        <span x-show="!res.foto" x-text="(res.nome || '?').charAt(0)"></span>
+                                    </div>
+                                    <span class="text-sm font-medium flex-1" x-text="res.nome"></span>
+                                    <span class="text-[10px] font-bold text-bethel-purple" x-text="res.codigo"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 bg-bethel-light text-bethel-purple rounded-full text-xs font-bold" x-text="user.codigo"></span>
+                        <button @click="tab = 'perfil'" title="Meu perfil" class="w-10 h-10 bg-bethel-light rounded-full overflow-hidden border-2 border-bethel-purple shadow-sm flex items-center justify-center text-bethel-purple font-bold">
+                            <img x-show="user.foto" :src="user.foto" class="w-full h-full object-cover" alt="Minha foto">
+                            <span x-show="!user.foto" x-text="(user.nome || '?').charAt(0)"></span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="flex-1 overflow-y-auto p-4 md:p-8">
+                <!-- TAB: HOME -->
+                <div x-show="tab === 'home'" class="fade-in-up space-y-8 max-w-7xl mx-auto">
+                    <div class="bg-gradient-to-r from-bethel-deep to-bethel-purple rounded-3xl p-8 text-white shadow-2xl relative overflow-hidden">
+                        <div class="relative z-10">
+                            <h3 class="text-4xl font-bold mb-2">Olá, <span x-text="user.apelido || user.nome"></span>! 👋</h3>
+                            <p class="text-purple-100 opacity-90 text-lg" x-text="randomWelcome()"></p>
+                        </div>
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-20 -mt-20 blur-3xl"></div>
+                    </div>
+
+                    <template x-if="profileIncomplete()">
+                        <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-2xl shadow-sm flex items-center gap-3 fade-in-up glass-card">
+                            <span class="text-2xl">⚠️</span>
+                            <div class="flex-1">
+                                <p class="text-sm font-bold text-yellow-800">Seu perfil está incompleto!</p>
+                                <p class="text-xs text-yellow-700">Por favor, preencha sua biografia e trajetórias para completar seu registro.</p>
+                            </div>
+                            <a href="javascript:void(0)" @click="tab = 'perfil'" class="text-xs font-bold text-yellow-800 hover:underline bg-yellow-200 px-3 py-1 rounded-full">Completar Agora →</a>
+                        </div>
+                    </template>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden card-transition">
+                            <div class="p-6 bg-bethel-purple text-white flex justify-between items-center">
+                                <h3 class="font-bold flex items-center gap-2 text-white">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 5h12a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2v-11a2 2 0 012-2z"/></svg>
+                                    Calendário do Bethel
+                                </h3>
+                            </div>
+                            <div class="p-6">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <template x-for="event in calendar" :key="event.id">
+                                        <div class="flex items-center gap-4 p-4 bg-bethel-light rounded-2xl border border-bethel-purple/20 glass-card">
+                                            <div class="text-center px-3 py-1 bg-bethel-purple text-white rounded-lg font-bold text-xs">
+                                                <div class="text-lg" x-text="event.date.split('-')[2]"></div>
+                                                <div class="text-[10px] uppercase" x-text="getMonthName(event.date.split('-')[1])"></div>
+                                            </div>
+                                            <div class="flex-1">
+                                                <p class="font-bold text-bethel-deep" x-text="event.title"></p>
+                                                <p class="text-xs text-bethel-purple" x-text="`${event.time}h - ${event.location}`"></p>
+                                            </div>
+                                        </div>
+                                    </template>
+                                    <template x-if="calendar.length === 0">
+                                        <div class="flex items-center justify-center p-4 bg-slate-50 rounded-2xl border border-slate-100 italic text-xs text-slate-400 col-span-2">
+                                            Nenhum evento agendado no momento.
+                                        </div>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm card-transition">
+                                <div class="text-bethel-deep text-sm font-semibold mb-2 uppercase tracking-wider">Minha Frequência</div>
+                                <div class="text-3xl font-bold text-bethel-deep" x-text="calcFreq()"></div>
+                                <p class="text-xs font-bold mt-1" :class="freqLabel().color" x-text="freqLabel().text"></p>
+                            </div>
+                            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm card-transition">
+                                <div class="text-bethel-deep text-sm font-semibold mb-2 uppercase tracking-wider">Minha Trajetória</div>
+                                <div class="text-lg font-bold text-bethel-purple" x-text="timeSinceAssoc()"></div>
+                                <p class="text-xs text-slate-400 mt-1">desde que me associei</p>
+                            </div>
+                            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm card-transition">
+                                <div class="text-bethel-deep text-sm font-semibold mb-2 uppercase tracking-wider">Cargo Atual</div>
+                                <div class="text-xl font-bold text-bethel-deep" x-text="user.cargoAtual"></div>
+                                <p class="text-xs text-slate-400 mt-1">Gestão 2026.2</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden card-transition">
+                            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                                <h3 class="font-bold text-bethel-deep">Avisos e Comunicações</h3>
+                            </div>
+                            <div class="divide-y divide-slate-100">
+                                <template x-for="aviso in avisos" :key="aviso.id">
+                                    <div class="p-4 hover:bg-slate-50 transition-all">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <div class="font-bold text-bethel-deep" x-text="aviso.titulo"></div>
+                                            <span x-show="aviso.importante" class="px-2 py-0.5 bg-red-100 text-red-600 text-[10px] font-bold rounded uppercase">Importante</span>
+                                        </div>
+                                        <p class="text-sm text-bethel-purple mb-2" x-text="aviso.conteudo"></p>
+                                        <div class="text-[10px] text-slate-400 font-medium" x-text="aviso.data"></div>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden card-transition">
+                            <div class="p-6 border-b border-slate-100 flex justify-between items-center">
+                                <h3 class="font-bold text-bethel-deep">Atas Recentes</h3>
+                            </div>
+                            <div class="divide-y divide-slate-100">
+                                <template x-for="ata in atas" :key="ata.id">
+                                    <div class="p-4 hover:bg-slate-50 transition-all flex justify-between items-center">
+                                        <div>
+                                            <div class="font-medium text-bethel-deep" x-text="ata.titulo"></div>
+                                            <div class="text-xs text-slate-500" x-text="ata.data"></div>
+                                        </div>
+                                        <a :href="ata.url" x-show="ata.url && ata.url !== '#'" target="_blank" rel="noopener" class="p-2 text-bethel-purple hover:bg-bethel-light rounded-lg transition-all">
+                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                        </a>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: PERFIL -->
+                <div x-show="tab === 'perfil'" class="fade-in-up">
+                    <div class="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-200 p-8">
+                        <div class="flex items-center justify-between mb-8">
+                            <h3 class="text-2xl font-bold text-slate-800">Meu Perfil e Vida FDJ</h3>
+                            <button @click="saveProfile()" class="bg-bethel-purple px-6 py-2 rounded-lg font-bold text-white shadow-lg hover:bg-bethel-deep transition-all">Salvar Alterações</button>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-center gap-6 mb-8 p-5 bg-bethel-light/60 rounded-2xl border border-purple-100">
+                            <div class="w-28 h-28 rounded-full overflow-hidden bg-white border-4 border-bethel-purple shadow-lg flex items-center justify-center text-bethel-purple text-4xl font-bold shrink-0">
+                                <img x-show="user.foto" :src="user.foto" class="w-full h-full object-cover" alt="Minha foto">
+                                <span x-show="!user.foto" x-text="(user.nome || '?').charAt(0)"></span>
+                            </div>
+                            <div class="text-center sm:text-left">
+                                <p class="font-bold text-bethel-deep">Minha foto de perfil</p>
+                                <p class="text-xs text-slate-500 mb-3">Escolha uma foto do seu celular ou computador. Ela é salva assim que você seleciona.</p>
+                                <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                                    <label class="bg-bethel-purple px-4 py-2 rounded-lg text-sm font-bold text-white hover:bg-bethel-deep transition-all cursor-pointer">
+                                        <span x-text="user.foto ? 'Trocar foto' : 'Escolher foto'"></span>
+                                        <input type="file" accept="image/*" class="hidden" @change="handlePhotoUpload($event)">
+                                    </label>
+                                    <button x-show="user.foto" @click="removePhoto()" class="px-4 py-2 rounded-lg text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-all">Remover</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="space-y-6">
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-600">Nome Completo</label>
+                                    <input x-model="editUser.nome" type="text" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-600">Apelido</label>
+                                    <input x-model="editUser.apelido" type="text" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-600">Aniversário</label>
+                                    <input x-model="editUser.nascimento" type="date" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-600">Data de Associação</label>
+                                    <input x-model="editUser.dataAssociacao" type="date" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-600">E-mail</label>
+                                    <input x-model="editUser.email" type="email" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                </div>
+                            </div>
+                            <div class="space-y-6">
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-600">Cargos Ocupados</label>
+                                    <textarea x-model="editUser.historia.cargosString" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple"></textarea>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-600">Gestões</label>
+                                    <textarea x-model="editUser.historia.gestoesString" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple"></textarea>
+                                </div>
+                                <div class="space-y-3">
+                                    <span class="text-sm font-semibold text-slate-600">Prêmios</span>
+                                    <div class="flex gap-4">
+                                        <label class="flex items-center gap-2 text-sm cursor-pointer">
+                                            <input type="checkbox" x-model="editUser.hasLirio" class="rounded text-bethel-purple"> Lírio do Vale
+                                        </label>
+                                        <label class="flex items-center gap-2 text-sm cursor-pointer">
+                                            <input type="checkbox" x-model="editUser.hasPurpura" class="rounded text-bethel-purple"> Púrpura Real
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="space-y-2">
+                                    <label class="text-sm font-semibold text-slate-600">Minha Vida FDJ (Biografia)</label>
+                                    <textarea x-model="editUser.historia.descricao" rows="3" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Trocar a própria senha -->
+                        <div class="mt-10 p-6 rounded-2xl border border-purple-100 bg-bethel-light/40">
+                            <h4 class="font-bold text-bethel-deep mb-1">Trocar minha senha</h4>
+                            <p class="text-xs text-slate-500 mb-4">Você mesma pode mudar sua senha de acesso, sem precisar da administração.</p>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <input x-model="senhaForm.atual" type="password" autocomplete="current-password" placeholder="Senha atual" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                <input x-model="senhaForm.nova" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 4 caracteres)" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                <input x-model="senhaForm.confirma" type="password" autocomplete="new-password" placeholder="Repita a nova senha" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                            </div>
+                            <div class="flex items-center gap-4 mt-4">
+                                <button @click="changePassword()" class="bg-bethel-purple px-6 py-2 rounded-lg font-bold text-white shadow hover:bg-bethel-deep transition-all">Salvar nova senha</button>
+                                <p x-show="senhaForm.erro" x-text="senhaForm.erro" class="text-sm font-bold text-red-500"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: ACERVO -->
+                <div x-show="tab === 'acervo'" class="fade-in-up">
+                    <div class="flex justify-between items-center mb-8">
+                        <h3 class="text-2xl font-bold text-slate-800">Acervo de Fotos</h3>
+                        <button @click="openUpload = true" class="bg-bethel-purple px-4 py-2 rounded-lg text-sm font-bold text-white hover:bg-bethel-deep transition-all">Adicionar Foto</button>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                        <template x-for="foto in acervo" :key="foto.id">
+                            <div class="bg-white rounded-2xl overflow-hidden border border-slate-200 shadow-sm group hover:shadow-md transition-all card-transition">
+                                <div class="aspect-square bg-slate-100 overflow-hidden relative">
+                                    <img :src="foto.url" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                                    <div class="absolute bottom-0 left-0 right-0 p-3 bg-gradient-to-t from-black/60 to-transparent text-white text-[10px] font-medium" x-text="foto.ano"></div>
+                                </div>
+                                <div class="p-3 text-center">
+                                    <p class="text-xs font-medium text-slate-600 truncate" x-text="foto.legenda"></p>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                    <div x-show="openUpload" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+                        <div class="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl" @click.away="openUpload = false">
+                            <h3 class="text-xl font-bold text-slate-800 mb-6">Adicionar Foto ao Acervo</h3>
+                            <div class="space-y-4">
+                                <div class="space-y-1">
+                                    <label class="text-sm font-medium text-slate-600">Selecionar Foto</label>
+                                    <input type="file" @change="handleFileUpload" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="text-sm font-medium text-slate-600">Legenda</label>
+                                    <input x-model="newFoto.legenda" type="text" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                </div>
+                                <div class="space-y-1">
+                                    <label class="text-sm font-medium text-slate-600">Ano</label>
+                                    <input x-model="newFoto.ano" type="text" class="w-full px-4 py-2 rounded-lg border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple">
+                                </div>
+                                <div class="flex justify-end gap-3 mt-8">
+                                    <button @click="openUpload = false" class="px-4 py-2 text-slate-500 font-semibold">Cancelar</button>
+                                    <button @click="addFoto()" class="bg-bethel-purple px-6 py-2 rounded-lg font-bold text-white hover:bg-bethel-deep transition-all">Salvar Foto</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: ESTUDOS -->
+                <div x-show="tab === 'estudos'" class="fade-in-up">
+                    <div class="text-center mb-12">
+                        <h3 class="text-3xl font-bold text-slate-800 mb-4">Cantinho do Conhecimento</h3>
+                        <p class="text-slate-600">Biblioteca de estudos, rituais e vídeos para a nossa formação.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <template x-for="item in biblioteca" :key="item.id">
+                            <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-sm hover:shadow-md transition-all group card-transition">
+                                <div class="w-12 h-12 bg-bethel-light text-bethel-purple rounded-xl flex items-center justify-center mb-4 text-2xl group-hover:scale-110 transition-transform">
+                                    <span x-show="item.tipo === 'PDF'">📄</span>
+                                    <span x-show="item.tipo === 'Vídeo'">🎬</span>
+                                    <span x-show="item.tipo !== 'PDF' && item.tipo !== 'Vídeo'">🔗</span>
+                                </div>
+                                <h4 class="font-bold text-slate-800 mb-2" x-text="item.titulo"></h4>
+                                <p class="text-xs text-slate-400 mb-4" x-text="`Tipo: ${item.tipo}`"></p>
+                                <a :href="item.url" x-show="item.url && item.url !== '#'" target="_blank" rel="noopener" class="text-bethel-purple text-sm font-bold hover:underline">Acessar Material →</a>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+
+                <!-- TAB: REUNIÕES (frequência automatizada) -->
+                <div x-show="tab === 'reunioes'" x-cloak x-data="reunioes()" class="fade-in-up max-w-5xl mx-auto space-y-6 pb-4">
+
+                    <!-- Aviso de modo demonstração -->
+                    <div x-show="demo" class="flex flex-wrap items-center gap-3 bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl px-4 py-3 text-xs">
+                        <span class="font-bold">MODO DEMONSTRAÇÃO</span>
+                        <span class="flex-1 min-w-[180px]">Os registros desta tela ficam só neste aparelho, para você testar. Ainda não estão ligados ao Supabase.</span>
+                        <label class="flex items-center gap-2 font-semibold"><input type="checkbox" x-model="simular" class="rounded"> Simular horário da reunião</label>
+                        <button @click="limparDemo()" class="underline font-semibold">Limpar teste</button>
+                    </div>
+
+                    <!-- Sem permissão -->
+                    <div x-show="!perm.chamar" class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-500">
+                        Esta área é restrita a quem a administração autorizou a fazer a chamada.
+                    </div>
+
+                    <div x-show="perm.chamar" class="space-y-6">
+
+                        <!-- Abas internas -->
+                        <div x-show="view !== 'chamada'" class="flex gap-2 overflow-x-auto text-sm font-semibold whitespace-nowrap">
+                            <button @click="irPara('lista')" class="px-4 py-2 rounded-full" :class="view === 'lista' ? 'bg-bethel-purple text-white' : 'bg-white text-bethel-purple border border-bethel-purple/20'">Reuniões</button>
+                            <button @click="irPara('historico')" class="px-4 py-2 rounded-full" :class="view === 'historico' ? 'bg-bethel-purple text-white' : 'bg-white text-bethel-purple border border-bethel-purple/20'">Histórico de chamadas</button>
+                            <button @click="irPara('individual')" class="px-4 py-2 rounded-full" :class="view === 'individual' ? 'bg-bethel-purple text-white' : 'bg-white text-bethel-purple border border-bethel-purple/20'">Frequência individual</button>
+                        </div>
+
+                        <!-- ============ LISTA DE REUNIÕES ============ -->
+                        <div x-show="view === 'lista'" class="space-y-8">
+                            <template x-for="bloco in [{t: 'Próximas e de hoje', l: proximos}, {t: 'Anteriores', l: anteriores}]" :key="bloco.t">
+                                <div x-show="bloco.l.length" class="space-y-3">
+                                    <h3 class="text-xs font-bold text-bethel-purple uppercase tracking-widest" x-text="bloco.t"></h3>
+                                    <template x-for="ev in bloco.l" :key="ev.id">
+                                        <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                                            <div class="flex items-center gap-4 p-4">
+                                                <div class="text-center px-3 py-1 bg-bethel-purple text-white rounded-lg font-bold text-xs shrink-0">
+                                                    <div class="text-lg" x-text="dia(ev.date)"></div>
+                                                    <div class="text-[10px]" x-text="mes(ev.date)"></div>
+                                                </div>
+                                                <div class="flex-1 min-w-0">
+                                                    <p class="font-bold text-bethel-deep truncate" x-text="ev.title"></p>
+                                                    <p class="text-xs text-bethel-purple" x-text="`${ev.time || ''}h · ${ev.location || ''}`"></p>
+                                                </div>
+                                            </div>
+                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 pt-0">
+                                                <template x-for="g in ['FILHAS', 'CONSELHO']" :key="g">
+                                                    <div class="rounded-2xl bg-bethel-light/60 border border-bethel-purple/10 p-3 space-y-2">
+                                                        <div class="flex items-center justify-between gap-2">
+                                                            <span class="text-xs font-bold text-bethel-deep" x-text="ROTULO_GRUPO[g]"></span>
+                                                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" :class="situacaoChamada(ev, g).cls" x-text="situacaoChamada(ev, g).txt"></span>
+                                                        </div>
+                                                        <button @click="iniciar(ev, g)" :disabled="!podeAbrir(ev, g)"
+                                                            class="w-full min-h-[44px] rounded-xl text-sm font-bold transition-all"
+                                                            :class="podeAbrir(ev, g) ? 'bg-bethel-purple text-white hover:bg-bethel-deep shadow' : 'bg-slate-200 text-slate-400 cursor-not-allowed'">
+                                                            <span x-text="podeAbrir(ev, g) ? textoBotao(ev, g) : rotuloLiberacao(ev)"></span>
+                                                        </button>
+                                                    </div>
+                                                </template>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <div x-show="!eventos.length" class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-400 italic text-sm">
+                                Nenhuma reunião no calendário. Cadastre em Painel Admin &gt; Avisos e Atas &gt; Calendário.
+                            </div>
+                        </div>
+
+                        <!-- ============ CHAMADA ============ -->
+                        <div x-show="view === 'chamada' && ativa" class="space-y-4">
+                            <template x-if="ativa">
+                                <div class="space-y-4">
+                                    <!-- Cabeçalho da reunião -->
+                                    <div class="bg-gradient-to-r from-bethel-deep to-bethel-purple rounded-3xl p-5 text-white shadow-xl">
+                                        <button @click="voltar()" class="text-xs font-semibold text-purple-200 hover:text-white mb-2">← Voltar às reuniões</button>
+                                        <p class="text-[11px] uppercase tracking-widest text-purple-200">Chamada da reunião</p>
+                                        <h3 class="text-xl font-bold" x-text="ativa.ev.title"></h3>
+                                        <p class="text-sm text-purple-100" x-text="`${fmtData(ativa.ev.date)} · ${ativa.ev.time || ''}h · ${ativa.ev.location || ''}`"></p>
+                                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                                            <span class="px-3 py-1 rounded-full text-[11px] font-bold"
+                                                :class="somenteLeitura ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-800'"
+                                                x-text="somenteLeitura ? 'Finalizada' : 'Rascunho pendente de finalização'"></span>
+                                            <span class="text-[11px] text-purple-200" x-text="'Responsável: ' + (ativa.chamada.responsavel_nome || ativa.chamada.responsavel_codigo)"></span>
+                                        </div>
+                                    </div>
+
+                                    <!-- Grupo: Filhas de Jó x Conselho (nunca misturados) -->
+                                    <div class="grid grid-cols-2 gap-2 bg-white rounded-2xl p-1 border border-slate-200">
+                                        <button @click="trocarGrupo('FILHAS')" class="py-2.5 rounded-xl text-sm font-bold" :class="ativa.grupo === 'FILHAS' ? 'bg-bethel-purple text-white' : 'text-bethel-purple'">Filhas de Jó</button>
+                                        <button @click="trocarGrupo('CONSELHO')" class="py-2.5 rounded-xl text-sm font-bold" :class="ativa.grupo === 'CONSELHO' ? 'bg-bethel-purple text-white' : 'text-bethel-purple'">Conselho Guardião</button>
+                                    </div>
+
+                                    <!-- Contadores -->
+                                    <div class="grid grid-cols-4 gap-2 text-center">
+                                        <div class="bg-green-50 border border-green-100 rounded-2xl py-2"><div class="text-lg font-bold text-green-700" x-text="contagem.PRESENTE"></div><div class="text-[10px] font-semibold text-green-700">Presentes</div></div>
+                                        <div class="bg-red-50 border border-red-100 rounded-2xl py-2"><div class="text-lg font-bold text-red-600" x-text="contagem.AUSENTE"></div><div class="text-[10px] font-semibold text-red-600">Ausentes</div></div>
+                                        <div class="bg-amber-50 border border-amber-100 rounded-2xl py-2"><div class="text-lg font-bold text-amber-600" x-text="contagem.JUSTIFICADA"></div><div class="text-[10px] font-semibold text-amber-600">Justificadas</div></div>
+                                        <div class="bg-slate-50 border border-slate-200 rounded-2xl py-2"><div class="text-lg font-bold text-slate-600" x-text="contagem.SEM"></div><div class="text-[10px] font-semibold text-slate-500">Sem marcar</div></div>
+                                    </div>
+
+                                    <!-- Busca + atalho -->
+                                    <div class="flex gap-2">
+                                        <input x-model="busca" type="text" placeholder="Buscar integrante..." class="flex-1 min-w-0 px-4 py-2.5 rounded-full border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-bethel-purple">
+                                        <button x-show="!somenteLeitura" @click="todasPresentes()" class="px-4 py-2.5 rounded-full bg-green-100 text-green-700 text-xs font-bold whitespace-nowrap">Todas presentes</button>
+                                    </div>
+
+                                    <!-- Grupo vazio -->
+                                    <div x-show="totalGrupo === 0" class="bg-white rounded-3xl border border-slate-200 p-6 text-center text-sm text-slate-500">
+                                        Nenhuma integrante neste grupo. Para o Conselho, marque as integrantes como CGB em Painel Admin &gt; Integrantes &gt; Editar.
+                                    </div>
+
+                                    <!-- Lista de integrantes -->
+                                    <div class="space-y-2">
+                                        <template x-for="m in lista" :key="m.codigo">
+                                            <div class="bg-white rounded-2xl border p-3 space-y-2" :class="sit(m.codigo) ? 'border-slate-200' : 'border-dashed border-slate-300'">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-9 h-9 rounded-full overflow-hidden bg-bethel-light flex items-center justify-center text-bethel-purple text-sm font-bold shrink-0">
+                                                        <img x-show="m.foto" :src="m.foto" class="w-full h-full object-cover" alt="">
+                                                        <span x-show="!m.foto" x-text="(m.nome || '?').charAt(0)"></span>
+                                                    </div>
+                                                    <div class="flex-1 min-w-0">
+                                                        <p class="text-sm font-bold text-slate-800 truncate" x-text="m.nome"></p>
+                                                        <p class="text-[11px] text-slate-400 truncate" x-text="m.cargoAtual"></p>
+                                                    </div>
+                                                    <button x-show="somenteLeitura && perm.corrigir" @click="abrirCorrecao(m)" class="text-[11px] font-bold text-bethel-purple underline shrink-0">Corrigir</button>
+                                                    <span x-show="somenteLeitura && !sit(m.codigo)" class="text-[10px] font-bold text-slate-400 shrink-0">Sem registro</span>
+                                                </div>
+                                                <div class="grid grid-cols-3 gap-1.5">
+                                                    <button @click="marcar(m.codigo, 'PRESENTE')" :disabled="somenteLeitura" class="min-h-[44px] rounded-xl text-xs font-bold transition-all"
+                                                        :class="sit(m.codigo) === 'PRESENTE' ? 'bg-green-600 text-white shadow' : 'bg-slate-100 text-slate-600'">Presente</button>
+                                                    <button @click="marcar(m.codigo, 'AUSENTE')" :disabled="somenteLeitura" class="min-h-[44px] rounded-xl text-xs font-bold transition-all"
+                                                        :class="sit(m.codigo) === 'AUSENTE' ? 'bg-red-500 text-white shadow' : 'bg-slate-100 text-slate-600'">Ausente</button>
+                                                    <button @click="marcar(m.codigo, 'JUSTIFICADA')" :disabled="somenteLeitura" class="min-h-[44px] rounded-xl text-xs font-bold leading-tight transition-all"
+                                                        :class="sit(m.codigo) === 'JUSTIFICADA' ? 'bg-amber-500 text-white shadow' : 'bg-slate-100 text-slate-600'">Ausente justif.</button>
+                                                </div>
+                                                <input x-show="sit(m.codigo) === 'JUSTIFICADA'" :disabled="somenteLeitura" :value="(itens[m.codigo] || {}).justificativa" @input="setJust(m.codigo, $event.target.value)"
+                                                    type="text" maxlength="200" placeholder="Justificativa (opcional)" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 text-xs outline-none focus:ring-2 focus:ring-amber-400">
+                                            </div>
+                                        </template>
+                                    </div>
+
+                                    <!-- Barra de ações fixa -->
+                                    <div x-show="!somenteLeitura" class="sticky bottom-0 -mx-4 md:-mx-8 -mb-4 md:-mb-8 px-4 md:px-8 py-3 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-8px_24px_rgba(76,29,149,0.08)] z-20">
+                                        <p x-show="sujo" class="text-[11px] font-bold text-amber-700 mb-2">● Alterações não salvas</p>
+                                        <p x-show="!sujo && contagem.SEM > 0" class="text-[11px] text-slate-500 mb-2" x-text="`Faltam ${contagem.SEM} sem marcação para poder finalizar.`"></p>
+                                        <p x-show="!sujo && contagem.SEM === 0" class="text-[11px] text-green-700 font-semibold mb-2">✓ Todas marcadas. Confira e finalize.</p>
+                                        <div class="grid grid-cols-2 gap-2">
+                                            <button @click="salvar()" :disabled="salvando || !sujo" class="min-h-[48px] rounded-xl text-sm font-bold border-2 border-bethel-purple text-bethel-purple disabled:opacity-40">Salvar rascunho</button>
+                                            <button @click="pedirFinalizar()" class="min-h-[48px] rounded-xl text-sm font-bold bg-bethel-purple text-white hover:bg-bethel-deep shadow">Finalizar chamada</button>
+                                        </div>
+                                    </div>
+                                    <div x-show="somenteLeitura" class="bg-green-50 border border-green-200 text-green-800 rounded-2xl p-4 text-xs">
+                                        Chamada finalizada e contabilizada na frequência. <span x-show="perm.corrigir">Para corrigir, use "Corrigir" ao lado do nome; toda correção fica registrada no histórico.</span>
+                                        <span x-show="!perm.corrigir">Correções só podem ser feitas pela Administração.</span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- ============ HISTÓRICO ============ -->
+                        <div x-show="view === 'historico'" class="space-y-4">
+                            <div class="flex gap-2 text-xs font-semibold">
+                                <template x-for="f in [['TODOS', 'Todos'], ['FILHAS', 'Filhas de Jó'], ['CONSELHO', 'Conselho']]" :key="f[0]">
+                                    <button @click="filtroGrupo = f[0]" class="px-3 py-1.5 rounded-full" :class="filtroGrupo === f[0] ? 'bg-bethel-deep text-white' : 'bg-white border border-slate-200 text-slate-600'" x-text="f[1]"></button>
+                                </template>
+                            </div>
+                            <div x-show="!historicoChamadas.length" class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-400 italic text-sm">Nenhuma chamada registrada ainda.</div>
+                            <template x-for="h in historicoChamadas" :key="h.c.id">
+                                <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+                                    <button @click="abertos[h.c.id] = !abertos[h.c.id]" class="w-full text-left p-4 flex items-start gap-3">
+                                        <div class="text-center px-3 py-1 bg-bethel-purple text-white rounded-lg font-bold text-xs shrink-0">
+                                            <div class="text-lg" x-text="dia(h.r.data)"></div><div class="text-[10px]" x-text="mes(h.r.data)"></div>
+                                        </div>
+                                        <div class="flex-1 min-w-0">
+                                            <p class="font-bold text-bethel-deep" x-text="h.r.titulo"></p>
+                                            <p class="text-[11px] text-slate-500" x-text="`${ROTULO_GRUPO[h.c.grupo]} · ${h.r.tipo === 'ORDINARIA' ? 'Reunião ordinária' : h.r.tipo} · ${fmtData(h.r.data)}`"></p>
+                                            <p class="text-[11px] text-slate-400" x-text="'Responsável: ' + (h.c.responsavel_nome || h.c.responsavel_codigo)"></p>
+                                            <div class="mt-2 flex flex-wrap gap-1.5 text-[10px] font-bold">
+                                                <span class="px-2 py-0.5 rounded-full" :class="h.c.status === 'FINALIZADA' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'" x-text="h.c.status === 'FINALIZADA' ? 'Finalizada' : 'Rascunho'"></span>
+                                                <span class="px-2 py-0.5 rounded-full bg-green-50 text-green-700" x-text="h.pres.length + ' presentes'"></span>
+                                                <span class="px-2 py-0.5 rounded-full bg-red-50 text-red-600" x-text="h.aus.length + ' ausentes'"></span>
+                                                <span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700" x-text="h.just.length + ' justificadas'"></span>
+                                            </div>
+                                        </div>
+                                        <span class="text-bethel-purple text-xs font-bold" x-text="abertos[h.c.id] ? 'Fechar' : 'Detalhes'"></span>
+                                    </button>
+                                    <div x-show="abertos[h.c.id]" class="border-t border-slate-100 p-4 space-y-3 text-xs">
+                                        <p><b class="text-green-700">Presentes:</b> <span x-text="h.pres.map(p => p.integrante_nome).join(', ') || '—'"></span></p>
+                                        <p><b class="text-red-600">Ausentes:</b> <span x-text="h.aus.map(p => p.integrante_nome).join(', ') || '—'"></span></p>
+                                        <p><b class="text-amber-700">Ausências justificadas:</b> <span x-text="h.just.map(p => p.integrante_nome + (p.justificativa ? ' (' + p.justificativa + ')' : '')).join(', ') || '—'"></span></p>
+                                        <div class="pt-2 border-t border-slate-100">
+                                            <p class="font-bold text-slate-600 mb-1">Histórico de alterações</p>
+                                            <template x-for="l in h.log" :key="l.id">
+                                                <p class="text-slate-500"><span x-text="fmtHora(l.criado_em)"></span> · <b x-text="l.feito_por_nome || l.feito_por_codigo"></b> <span x-text="acaoTxt(l)"></span></p>
+                                            </template>
+                                        </div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- ============ FREQUÊNCIA INDIVIDUAL ============ -->
+                        <div x-show="view === 'individual'" class="space-y-4">
+                            <div class="flex flex-wrap gap-2 items-center">
+                                <div class="flex gap-2 text-xs font-semibold">
+                                    <button @click="indGrupo = 'FILHAS'" class="px-3 py-1.5 rounded-full" :class="indGrupo === 'FILHAS' ? 'bg-bethel-deep text-white' : 'bg-white border border-slate-200 text-slate-600'">Filhas de Jó</button>
+                                    <button @click="indGrupo = 'CONSELHO'" class="px-3 py-1.5 rounded-full" :class="indGrupo === 'CONSELHO' ? 'bg-bethel-deep text-white' : 'bg-white border border-slate-200 text-slate-600'">Conselho</button>
+                                </div>
+                                <input x-model="indBusca" type="text" placeholder="Buscar integrante..." class="flex-1 min-w-[160px] px-4 py-2 rounded-full border border-slate-200 text-sm outline-none focus:ring-2 focus:ring-bethel-purple">
+                            </div>
+                            <p class="text-[11px] text-slate-500">Conta somente chamadas finalizadas. O percentual considera presenças sobre o total de reuniões registradas.</p>
+                            <div x-show="!individual.length" class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-slate-400 italic text-sm">Nenhuma integrante neste grupo.</div>
+                            <template x-for="f in individual" :key="f.codigo">
+                                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                                    <button @click="indAberto = (indAberto === f.codigo ? null : f.codigo)" class="w-full text-left p-3 flex items-center gap-3">
+                                        <div class="flex-1 min-w-0">
+                                            <p class="text-sm font-bold text-slate-800 truncate" x-text="f.nome"></p>
+                                            <p class="text-[11px] text-slate-500" x-text="`${f.total} reuniões · ${f.presencas} presenças · ${f.ausencias} ausências · ${f.justificadas} justificadas`"></p>
+                                        </div>
+                                        <span class="text-lg font-bold" :class="corPercentual(f.percentual, f.total)" x-text="f.total ? f.percentual + '%' : '—'"></span>
+                                    </button>
+                                    <div x-show="indAberto === f.codigo" class="border-t border-slate-100 p-3 space-y-1 text-xs">
+                                        <p x-show="!f.reunioes.length" class="text-slate-400 italic">Sem reuniões finalizadas ainda.</p>
+                                        <template x-for="(r, i) in f.reunioes" :key="i">
+                                            <p class="flex justify-between gap-2"><span class="text-slate-600" x-text="`${fmtData(r.data)} · ${r.titulo}`"></span>
+                                                <b :class="r.situacao === 'PRESENTE' ? 'text-green-600' : (r.situacao === 'AUSENTE' ? 'text-red-500' : 'text-amber-600')" x-text="ROTULO_SIT[r.situacao]"></b></p>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+
+                    <!-- ============ MODAIS ============ -->
+                    <div x-show="modal === 'finalizar'" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 p-4" @keydown.escape.window="modal = null">
+                        <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl space-y-4">
+                            <h3 class="text-lg font-bold text-bethel-deep">Finalizar esta chamada?</h3>
+                            <p class="text-sm text-slate-600">Depois de finalizada, a frequência passa a valer oficialmente e só a Administração poderá corrigir (com registro no histórico).</p>
+                            <div class="grid grid-cols-3 gap-2 text-center text-xs font-bold">
+                                <div class="bg-green-50 text-green-700 rounded-xl py-2"><div class="text-lg" x-text="contagem.PRESENTE"></div>Presentes</div>
+                                <div class="bg-red-50 text-red-600 rounded-xl py-2"><div class="text-lg" x-text="contagem.AUSENTE"></div>Ausentes</div>
+                                <div class="bg-amber-50 text-amber-700 rounded-xl py-2"><div class="text-lg" x-text="contagem.JUSTIFICADA"></div>Justificadas</div>
+                            </div>
+                            <label class="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" x-model="conferi" class="mt-1 rounded"> Conferi a lista e está tudo certo.</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button @click="modal = null" class="min-h-[46px] rounded-xl border border-slate-300 text-slate-600 font-bold text-sm">Voltar e conferir</button>
+                                <button @click="finalizar()" :disabled="!conferi" class="min-h-[46px] rounded-xl bg-bethel-purple text-white font-bold text-sm disabled:opacity-40">Finalizar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div x-show="modal === 'sair'" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 p-4">
+                        <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl space-y-4">
+                            <h3 class="text-lg font-bold text-bethel-deep">Alterações não salvas</h3>
+                            <p class="text-sm text-slate-600">Você marcou presenças que ainda não foram salvas. O que deseja fazer?</p>
+                            <div class="space-y-2">
+                                <button @click="salvarESair()" class="w-full min-h-[46px] rounded-xl bg-bethel-purple text-white font-bold text-sm">Salvar rascunho e sair</button>
+                                <button @click="sairSemSalvar()" class="w-full min-h-[46px] rounded-xl border border-red-300 text-red-600 font-bold text-sm">Sair sem salvar</button>
+                                <button @click="modal = null; destino = null" class="w-full min-h-[46px] rounded-xl border border-slate-300 text-slate-600 font-bold text-sm">Continuar editando</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div x-show="modal === 'corrigir'" x-cloak class="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/50 p-4">
+                        <div class="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl space-y-3">
+                            <h3 class="text-lg font-bold text-bethel-deep">Corrigir presença</h3>
+                            <p class="text-sm text-slate-600" x-text="corr.membro ? corr.membro.nome : ''"></p>
+                            <div class="grid grid-cols-3 gap-1.5">
+                                <button @click="corr.situacao = 'PRESENTE'" class="min-h-[44px] rounded-xl text-xs font-bold" :class="corr.situacao === 'PRESENTE' ? 'bg-green-600 text-white' : 'bg-slate-100 text-slate-600'">Presente</button>
+                                <button @click="corr.situacao = 'AUSENTE'" class="min-h-[44px] rounded-xl text-xs font-bold" :class="corr.situacao === 'AUSENTE' ? 'bg-red-500 text-white' : 'bg-slate-100 text-slate-600'">Ausente</button>
+                                <button @click="corr.situacao = 'JUSTIFICADA'" class="min-h-[44px] rounded-xl text-xs font-bold leading-tight" :class="corr.situacao === 'JUSTIFICADA' ? 'bg-amber-500 text-white' : 'bg-slate-100 text-slate-600'">Ausente justif.</button>
+                            </div>
+                            <input x-show="corr.situacao === 'JUSTIFICADA'" x-model="corr.justificativa" type="text" placeholder="Justificativa (opcional)" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-amber-50 text-sm">
+                            <textarea x-model="corr.motivo" rows="2" placeholder="Motivo da correção (obrigatório)" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+                            <p x-show="corr.erro" class="text-xs text-red-600 font-semibold" x-text="corr.erro"></p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button @click="modal = null" class="min-h-[46px] rounded-xl border border-slate-300 text-slate-600 font-bold text-sm">Cancelar</button>
+                                <button @click="salvarCorrecao()" class="min-h-[46px] rounded-xl bg-bethel-purple text-white font-bold text-sm">Registrar correção</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Aviso próprio da aba -->
+                    <div x-show="toast.show" x-cloak class="fixed bottom-28 left-1/2 -translate-x-1/2 z-[110] px-5 py-3 rounded-2xl shadow-2xl text-white text-sm font-bold max-w-[90vw]" :class="toast.ok ? 'bg-green-600' : 'bg-red-600'" x-text="toast.msg"></div>
+                </div>
+
+                <!-- TAB: CONSELHO -->
+                <div x-show="tab === 'conselho'" class="fade-in-up space-y-8">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200 card-transition">
+                            <h3 class="font-bold text-slate-800 mb-6">Anuidade</h3>
+                            <canvas id="financeChart" height="200"></canvas>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200 card-transition">
+                            <h3 class="font-bold text-slate-800 mb-6">Frequência Geral</h3>
+                            <canvas id="freqChart" height="200"></canvas>
+                        </div>
+                        <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200 card-transition">
+                            <h3 class="font-bold text-slate-800 mb-6">Nominata Atual (2026.2)</h3>
+                            <div class="space-y-3 max-h-64 overflow-y-auto">
+                                <template x-for="i in integrantes.filter(m => m.papel === 'OFFICIAL')" :key="i.codigo">
+                                    <div class="flex justify-between items-center p-2 bg-slate-50 rounded-lg text-xs">
+                                        <span class="font-medium" x-text="i.nome"></span>
+                                        <span class="text-bethel-purple font-bold" x-text="i.cargoAtual"></span>
+                                    </div>
+                                </template>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200">
+                        <h3 class="font-bold text-slate-800 mb-1">Conselho (CGB)</h3>
+                        <p class="text-xs text-slate-500 mb-4"><span x-text="integrantes.length"></span> Filhas de Jó · <span x-text="conselho.length"></span> do Conselho. Integrantes do Conselho não entram nos gráficos nem na lista de Filhas de Jó abaixo.</p>
+                        <div class="flex flex-wrap gap-2">
+                            <template x-for="c in conselho" :key="'cgb' + c.codigo">
+                                <span class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold" x-text="c.nome + ' — ' + c.cargoAtual"></span>
+                            </template>
+                            <span x-show="!conselho.length" class="text-xs text-slate-400 italic">Nenhuma integrante marcada como CGB.</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl shadow-lg border border-slate-200 overflow-hidden">
+                        <div class="p-6 bg-bethel-purple text-white flex justify-between items-center">
+                            <h3 class="font-bold">Gestão de Integrantes - Conselho Guardião (Filhas de Jó)</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="bg-slate-50 text-slate-500 text-xs uppercase font-bold">
+                                    <tr class="border-b border-slate-100">
+                                        <th class="px-6 py-4">Integrante</th>
+                                        <th class="px-6 py-4">Frequência</th>
+                                        <th class="px-6 py-4">Financeiro</th>
+                                        <th class="px-6 py-4">Proficiência</th>
+                                        <th class="px-6 py-4">Código</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100">
+                                    <template x-for="i in integrantes" :key="i.codigo">
+                                        <tr class="hover:bg-slate-50 transition-all">
+                                            <td class="px-6 py-4">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-9 h-9 rounded-full overflow-hidden bg-bethel-light flex items-center justify-center text-bethel-purple text-xs font-bold shrink-0">
+                                                        <img x-show="i.foto" :src="i.foto" class="w-full h-full object-cover" alt="">
+                                                        <span x-show="!i.foto" x-text="(i.nome || '?').charAt(0)"></span>
+                                                    </div>
+                                                    <div>
+                                                        <div class="font-bold text-slate-800" x-text="i.nome"></div>
+                                                        <div class="text-[10px] text-slate-400" x-text="i.codigo"></div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4">
+                                                <div class="flex items-center gap-2">
+                                                    <div class="w-16 h-2 bg-slate-100 rounded-full overflow-hidden">
+                                                        <div class="bg-bethel-purple h-full" :style="`width: ${ (i.frequencia.presentes / (i.frequencia.presentes + i.frequencia.faltas) * 100) || 0 }%`"></div>
+                                                    </div>
+                                                    <span class="text-xs font-medium" x-text="`${i.frequencia.presentes}/${i.frequencia.presentes + i.frequencia.faltas}`"></span>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4">
+                                                <span class="px-2 py-1 rounded-full text-[10px] font-bold" :class="i.financeiro === 'PAGOU TOTALMENTE' ? 'bg-green-100 text-green-600' : (i.financeiro === 'PAGOU PARCIALMENTE' ? 'bg-yellow-100 text-yellow-700' : 'bg-red-100 text-red-600')" x-text="i.financeiro"></span>
+                                            </td>
+                                            <td class="px-6 py-4 text-xs font-bold" :class="DB.getEligibilityStatus(i).includes('ELEGÍVEL') ? 'text-green-600' : 'text-slate-400'" x-text="DB.getEligibilityStatus(i)"></td>
+                                            <td class="px-6 py-4">
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-3xl shadow-lg border border-slate-200 p-6">
+                        <h3 class="font-bold text-slate-800 mb-6">Feedbacks Anônimos Recebidos</h3>
+                        <div class="space-y-4">
+                            <template x-for="fb in feedbacks" :key="fb.id">
+                                <div class="p-4 bg-slate-50 rounded-xl border border-slate-100 text-sm text-slate-600 italic">
+                                    "<span x-text="fb.text"></span>"
+                                    <div class="text-[10px] text-slate-400 mt-2 text-right" x-text="new Date(fb.date).toLocaleDateString()"></div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB: FEEDBACK -->
+                <div x-show="tab === 'feedback'" class="fade-in-up">
+                    <div class="max-w-2xl mx-auto bg-white rounded-3xl shadow-xl border border-slate-200 p-8">
+                        <h3 class="text-2xl font-bold text-slate-800 mb-4 text-center">Canal de Feedback Anônimo</h3>
+                        <p class="text-slate-600 mb-8 text-center">Este é um espaço seguro. Seu feedback é anônimo e será lido apenas pelo Conselho Guardião.</p>
+                        <div class="space-y-6">
+                            <textarea x-model="feedbackText" rows="6" class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple" placeholder="Escreva sua sugestão, crítica ou relato aqui..."></textarea>
+                            <button @click="sendFeedback()" class="w-full bg-bethel-purple py-4 rounded-xl font-bold text-white shadow-lg hover:bg-bethel-deep transition-all">Enviar Feedback Anônimo</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: senha do Conselho -->
+    <div x-show="councilModal" x-cloak style="display:none" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <form @submit.prevent="submitCouncil()" class="bg-white rounded-3xl p-8 w-full max-w-sm shadow-2xl text-center">
+            <h3 class="text-xl font-bold text-bethel-deep mb-1">Conselho Guardião</h3>
+            <p class="text-sm text-slate-500 mb-5">Digite a senha do Conselho.</p>
+            <input x-model="councilPass" x-ref="councilInput" type="password" autocomplete="off" placeholder="Senha do Conselho"
+                   class="w-full px-4 py-3 rounded-xl border border-slate-200 outline-none focus:ring-2 focus:ring-bethel-purple text-center">
+            <p x-show="councilError" x-text="councilError" class="text-red-500 text-sm font-bold mt-3"></p>
+            <div class="flex gap-3 mt-6">
+                <button type="button" @click="councilModal = false" class="flex-1 py-3 rounded-xl text-slate-500 font-semibold hover:bg-slate-50">Cancelar</button>
+                <button type="submit" class="flex-1 py-3 rounded-xl bg-bethel-purple text-white font-bold hover:bg-bethel-deep">Entrar</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        function dashboard() {
+            return {
+                tab: 'home',
+                menu: [{id: 'home', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6'},
+                    {id: 'perfil', label: 'Meu Perfil', icon: 'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'},
+                    {id: 'acervo', label: 'Acervo de Fotos', icon: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z'},
+                    {id: 'estudos', label: 'Cantinho do Conhecimento', icon: 'M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5s3.332.477 4.5 1.253v13C18.832 18.477 17.246 18 15.5 18s-3.332.477-4.5 1.253'},
+                    {id: 'feedback', label: 'Feedback Anônimo', icon: 'M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z'}],
+                isAdmin: false,
+                isCouncil: false,
+                councilModal: false, councilPass: '', councilError: '',
+                charts: [],
+                user: { historia: { cargos: [], gestoes: [], premios: [] }, frequencia: { presentes: 0, faltas: 0, justificadas: 0 } },
+                avisos: [],
+                atas: [],
+                acervo: [],
+                integrantes: [],
+                conselho: [],
+                senhaForm: { atual: '', nova: '', confirma: '', erro: '' },
+                feedbacks: [],
+                biblioteca: [],
+                calendar: [],
+                searchQuery: '',
+                searchResults: [],
+                feedbackText: '',
+                openUpload: false,
+                newFoto: { url: '', legenda: '', ano: '' },
+                toast: { show: false, message: '', type: 'success' },
+                editUser: {
+                    nome: '',
+                    apelido: '',
+                    nascimento: '',
+                    email: '',
+                    dataAssociacao: '',
+                    historia: { cargosString: '', gestoesString: '' },
+                    hasLirio: false,
+                    hasPurpura: false
+                },
+                init() {
+                    const u = Auth.getCurrentUser();
+                    if (!u) { window.location.href = 'login.html'; return; }
+                    u.historia = Object.assign({ inicio: '', cargos: [], gestoes: [], premios: [], descricao: '' }, u.historia || {});
+                    u.frequencia = Object.assign({ presentes: 0, faltas: 0, justificadas: 0 }, u.frequencia || {});
+                    this.user = u;
+                    this.isAdmin = u.papel === 'ADMIN';
+                    this.isCouncil = ['ADMIN', 'OFFICIAL'].includes(u.papel);
+                    // Aba de chamada: só para quem a administração autorizou
+                    if (FreqAPI.permissoes(u).chamar) this.menu.push({id: 'reunioes', label: 'Reuniões e Frequência', icon: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4'});
+                    this.refreshData();
+                },
+                refreshData() {
+                    const data = DB.getData();
+                    this.avisos = data.avisos;
+                    this.atas = data.atas;
+                    this.acervo = data.acervo;
+                    // Integrantes marcadas como CGB são do Conselho e não contam como Filhas de Jó
+                    this.integrantes = data.integrantes.filter(m => !DB.isConselho(m));
+                    this.conselho = data.integrantes.filter(m => DB.isConselho(m));
+                    this.feedbacks = data.feedbacks;
+                    this.biblioteca = data.biblioteca;
+                    this.calendar = data.calendar || [];
+
+                    this.editUser.nome = this.user.nome;
+                    this.editUser.apelido = this.user.apelido || '';
+                    this.editUser.nascimento = this.user.nascimento || '';
+                    this.editUser.email = this.user.email || '';
+                    this.editUser.dataAssociacao = this.user.dataAssociacao || '';
+                    this.editUser.historia.cargosString = (this.user.historia.cargos || []).join(', ');
+                    this.editUser.historia.gestoesString = (this.user.historia.gestoes || []).join(', ');
+                    this.editUser.hasLirio = (this.user.historia.premios || []).includes('Prêmio Lírio do Vale');
+                    this.editUser.hasPurpura = (this.user.historia.premios || []).includes('Grau de Púrpura Real');
+                },
+                showToast(msg, type = 'success') {
+                    this.toast = { show: true, message: msg, type: type };
+                    setTimeout(() => this.toast.show = false, 3000);
+                },
+                profileIncomplete() {
+                    return !this.user.historia.descricao ||
+                           this.user.historia.cargos.length === 0 ||
+                           this.user.historia.gestoes.length === 0;
+                },
+                logout() {
+                    Auth.logout();
+                },
+                search() {
+                    if(this.searchQuery.length < 2) {
+                        this.searchResults = [];
+                        return;
+                    }
+                    this.searchResults = DB.searchIntegrante(this.searchQuery);
+                },
+                viewUser(u) {
+                    alert(`Integrante: ${u.nome}\nCódigo: ${u.codigo}\nStatus: ${u.status}\nCargo: ${u.cargoAtual}`);
+                    this.searchResults = [];
+                    this.searchQuery = '';
+                },
+                unlockCouncil() {
+                    if (Auth.isUnlocked('conselho')) { this.openCouncil(); return; }
+                    this.councilPass = ''; this.councilError = ''; this.councilModal = true;
+                    this.$nextTick(() => this.$refs.councilInput && this.$refs.councilInput.focus());
+                },
+                submitCouncil() {
+                    if (!Auth.checkSenha('conselho', this.councilPass)) { this.councilError = 'Senha incorreta.'; this.councilPass = ''; return; }
+                    Auth.unlock('conselho');
+                    this.councilModal = false;
+                    this.openCouncil();
+                },
+                openCouncil() {
+                    this.tab = 'conselho';
+                    this.$nextTick(() => this.initCouncilCharts());
+                },
+                initCouncilCharts() {
+                    const ctxFinance = document.getElementById('financeChart');
+                    const ctxFreq = document.getElementById('freqChart');
+                    if (!ctxFinance || !ctxFreq || typeof Chart === 'undefined') return;
+                    this.charts.forEach(c => c.destroy());
+                    this.charts = [];
+
+                    const financeData = {
+                        labels: ['Pagou totalmente', 'Pagou parcialmente', 'Não pagou'],
+                        datasets: [{
+                            data: [
+                                this.integrantes.filter(i => i.financeiro === 'PAGOU TOTALMENTE').length,
+                                this.integrantes.filter(i => i.financeiro === 'PAGOU PARCIALMENTE').length,
+                                this.integrantes.filter(i => i.financeiro === 'NÃO PAGOU').length
+                            ],
+                            backgroundColor: ['#16a34a', '#f59e0b', '#ef4444']
+                        }]
+                    };
+
+                    this.charts.push(new Chart(ctxFinance, {
+                        type: 'doughnut',
+                        data: financeData,
+                        options: {
+                            plugins: { legend: { position: 'bottom' } },
+                            animation: { duration: 2000, easing: 'easeOutQuart' }
+                        }
+                    }));
+
+                    const freqData = {
+                        labels: this.integrantes.map(i => i.nome),
+                        datasets: [{
+                            label: '% Presença',
+                            data: this.integrantes.map(i => (i.frequencia.presentes / (i.frequencia.presentes + i.frequencia.faltas) * 100 || 0).toFixed(1)),
+                            backgroundColor: '#7c3aed'
+                        }]
+                    };
+
+                    this.charts.push(new Chart(ctxFreq, {
+                        type: 'bar',
+                        data: freqData,
+                        options: {
+                            scales: { y: { beginAtZero: true, max: 100 } },
+                            animation: { duration: 2000, easing: 'easeOutQuart' }
+                        }
+                    }));
+                },
+                saveProfile() {
+                    const updates = {
+                        nome: this.editUser.nome,
+                        apelido: this.editUser.apelido,
+                        nascimento: this.editUser.nascimento,
+                        email: this.editUser.email,
+                        dataAssociacao: this.editUser.dataAssociacao,
+                        historia: {
+                            ...this.user.historia,
+                            cargos: this.editUser.historia.cargosString.split(',').map(s => s.trim()).filter(s => s),
+                            gestoes: this.editUser.historia.gestoesString.split(',').map(s => s.trim()).filter(s => s),
+                            premios: []
+                        }
+                    }
+                    if(this.editUser.hasLirio) updates.historia.premios.push('Prêmio Lírio do Vale');
+                    if(this.editUser.hasPurpura) updates.historia.premios.push('Grau de Púrpura Real');
+
+                    if(DB.updateIntegrante(this.user.codigo, updates)) {
+                        this.showToast('Perfil atualizado com sucesso!');
+                        this.user = DB.getIntegrante(this.user.codigo);
+                        this.tab = 'home';
+                    } else {
+                        this.showToast('Erro ao salvar perfil', 'error');
+                    }
+                },
+                changePassword() {
+                    const f = this.senhaForm; f.erro = '';
+                    if (!f.atual || !f.nova) { f.erro = 'Preencha a senha atual e a nova.'; return; }
+                    if (f.nova.length < 4) { f.erro = 'A nova senha precisa ter pelo menos 4 caracteres.'; return; }
+                    if (f.nova !== f.confirma) { f.erro = 'A confirmação não confere com a nova senha.'; return; }
+                    if (f.nova === f.atual) { f.erro = 'A nova senha deve ser diferente da atual.'; return; }
+                    const r = DB.changePassword(this.user.codigo, f.atual, f.nova);
+                    if (!r.ok) { f.erro = r.error; return; }
+                    this.senhaForm = { atual: '', nova: '', confirma: '', erro: '' };
+                    this.showToast('Senha alterada com sucesso!');
+                },
+                sendFeedback() {
+                    if(!this.feedbackText) return;
+                    DB.saveFeedback(this.feedbackText);
+                    this.feedbackText = '';
+                    this.showToast('Feedback enviado anonimamente!');
+                    this.tab = 'home';
+                },
+                handleFileUpload(e) {
+                    const file = e.target.files[0];
+                    if(!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const max = 800, k = Math.min(1, max / Math.max(img.width, img.height));
+                            const c = document.createElement('canvas');
+                            c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+                            c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+                            this.newFoto.url = c.toDataURL('image/jpeg', 0.7);
+                        };
+                        img.src = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                },
+                handlePhotoUpload(e) {
+                    const file = e.target.files[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    if (!/^image\//.test(file.type)) { this.showToast('Escolha um arquivo de imagem.', 'error'); return; }
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            // recorte quadrado central, 320x320, JPEG leve
+                            const size = 320, side = Math.min(img.width, img.height);
+                            const c = document.createElement('canvas');
+                            c.width = size; c.height = size;
+                            c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+                            const foto = c.toDataURL('image/jpeg', 0.82);
+                            if (DB.updateIntegrante(this.user.codigo, { foto })) {
+                                this.user = Object.assign({}, this.user, { foto });
+                                this.showToast('Foto de perfil atualizada!');
+                            } else {
+                                this.showToast('Não foi possível salvar a foto.', 'error');
+                            }
+                        };
+                        img.onerror = () => this.showToast('Não consegui ler essa imagem.', 'error');
+                        img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                },
+                removePhoto() {
+                    if (DB.updateIntegrante(this.user.codigo, { foto: '' })) {
+                        this.user = Object.assign({}, this.user, { foto: '' });
+                        this.showToast('Foto removida.');
+                    }
+                },
+                addFoto() {
+                    if(!this.newFoto.url) { this.showToast('Escolha uma foto primeiro.', 'error'); return; }
+                    const data = DB.getData();
+                    const foto = { id: Date.now(), ...this.newFoto };
+                    data.acervo.push(foto);
+                    if (!DB.saveData(data)) { this.showToast('Sem espaço no navegador para mais fotos.', 'error'); return; }
+                    this.acervo.push(foto);
+                    this.openUpload = false;
+                    this.newFoto = { url: '', legenda: '', ano: '' };
+                    this.showToast('Foto adicionada ao acervo!');
+                },
+                calcFreq() {
+                    const total = this.user.frequencia.presentes + this.user.frequencia.faltas;
+                    return total === 0 ? '0%' : Math.round((this.user.frequencia.presentes / total) * 100) + '%';
+                },
+                freqLabel() {
+                    const perc = parseInt(this.calcFreq());
+                    if(perc >= 90) return { text: 'Muito bem! Continue assim!', color: 'text-green-600' };
+                    if(perc >= 75) return { text: 'Bom, mas tente não faltar!', color: 'text-yellow-600' };
+                    return { text: 'Poxa, venha mais às reuniões!', color: 'text-red-600' };
+                },
+                randomWelcome() {
+                    const welcomes = [
+                        "Que alegria ter você conosco hoje!",
+                        "Seu brilho ilumina nosso Bethel!",
+                        "Liderança e amizade caminham juntas aqui.",
+                        "Bem-vinda ao seu espaço de memória e união!"
+                    ];
+                    return welcomes[Math.floor(Math.random() * welcomes.length)];
+                },
+                getMonthName(monthNum) {
+                    const months = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+                    return months[parseInt(monthNum) - 1];
+                },
+                timeSinceAssoc() {
+                    if(!this.user.dataAssociacao) return '---';
+                    const start = new Date(this.user.dataAssociacao);
+                    const now = new Date();
+                    const diff = now - start;
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const years = Math.floor(days / 365);
+                    const remainingDays = days % 365;
+                    return `${years} anos e ${remainingDays} dias`;
+                }
+            }
+        }
+    </script>
+</body>
+</html>
